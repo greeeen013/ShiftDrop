@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using OpenShelf.Core;
 using OpenShelf.Ui;
 
 [assembly: InternalsVisibleTo("OpenShelf.Settings.Tests")]
@@ -24,7 +25,7 @@ internal static class Kit
 
     public static TextBlock Text(string text, double size = 13, string brush = "Text", FontWeight? weight = null, bool wrap = false) => new()
     {
-        Text = text,
+        Text = L.T(text),
         FontSize = size,
         Foreground = Brush(brush),
         FontWeight = weight ?? FontWeights.Normal,
@@ -34,7 +35,7 @@ internal static class Kit
     /// <summary>A Lucide icon of <paramref name="size"/> pixels in one of the palette colours.</summary>
     public static IconView Icon(string icon, double size, string brush = "Text2") => new(icon, size, Brush(brush));
 
-    public static void Name(DependencyObject element, string name) => AutomationProperties.SetName(element, name);
+    public static void Name(DependencyObject element, string name) => AutomationProperties.SetName(element, L.T(name));
 
     /// <summary>A heading with its caption line, then the content.</summary>
     public static StackPanel Section(string heading, string? caption, UIElement content)
@@ -54,7 +55,7 @@ internal static class Kit
 
     /// <summary>Small print under a card.</summary>
     public static TextBlock Footnote(string text) =>
-        new() { Text = text, FontSize = 12, Foreground = Brush("Text3"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 10, 0, 0) };
+        new() { Text = L.T(text), FontSize = 12, Foreground = Brush("Text3"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 10, 0, 0) };
 
     public static Border Keycap(string text, bool dim = false)
     {
@@ -90,7 +91,7 @@ internal static class Kit
 
     public static Button Button(string text, RoutedEventHandler click, string style = "Btn", string? name = null)
     {
-        var button = new Button { Content = text, Style = Style(style) };
+        var button = new Button { Content = L.T(text), Style = Style(style) };
         button.Click += click;
         Name(button, name ?? text);
         return button;
@@ -98,7 +99,7 @@ internal static class Kit
 
     public static Button IconButton(string icon, string tip, RoutedEventHandler click)
     {
-        var button = new Button { Content = new IconView(icon, 16), Style = Style("IconBtn"), ToolTip = tip };
+        var button = new Button { Content = new IconView(icon, 16), Style = Style("IconBtn"), ToolTip = L.T(tip) };
         button.Click += click;
         Name(button, tip);
         return button;
@@ -173,7 +174,7 @@ internal sealed class SettingRow : Border
     /// <summary>A line of text under the row (an inline error); null hides it.</summary>
     public void SetNote(string? text, string brush = "Danger")
     {
-        _note.Text = text ?? "";
+        _note.Text = L.T(text ?? "");
         _note.Foreground = Kit.Brush(brush);
         _note.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -228,7 +229,7 @@ internal sealed class Segmented<T> : Border where T : notnull
         var group = Guid.NewGuid().ToString();
         foreach (var (title, value) in options)
         {
-            var button = new RadioButton { Content = title, Style = Kit.Style("Seg"), GroupName = group };
+            var button = new RadioButton { Content = L.T(title), Style = Kit.Style("Seg"), GroupName = group };
             Kit.Name(button, $"{name}: {title}");
             button.Checked += (_, _) => { if (!_silent) picked(value); };
             _items.Add((value, button));
@@ -264,7 +265,7 @@ internal sealed class Dropdown<T> : ComboBox
         VerticalAlignment = VerticalAlignment.Center;
         foreach (var (title, value) in options)
         {
-            Items.Add(new ComboBoxItem { Content = title });
+            Items.Add(new ComboBoxItem { Content = L.T(title) });
             _values.Add(value);
         }
         Kit.Name(this, name);

@@ -19,7 +19,7 @@ public sealed class PreferencesStoreTests : IDisposable
 
     public void Dispose() { try { Directory.Delete(_dir, true); } catch (IOException) { } }
 
-    private PreferencesStore Store(string? exe = null) => new(FilePath, _registry, exe ?? @"C:\Apps\OpenShelf.exe", TimeSpan.FromHours(1));
+    private PreferencesStore Store(string? exe = null) => new(FilePath, _registry, exe ?? @"C:\Apps\ShiftDrop.exe", TimeSpan.FromHours(1));
 
     [Fact]
     public void Defaults()
@@ -155,15 +155,15 @@ public sealed class PreferencesStoreTests : IDisposable
     [Fact]
     public void OpenAtLoginUsesTheRunKey()
     {
-        var p = Store(@"C:\Program Files\OpenShelf\OpenShelf.exe");
+        var p = Store(@"C:\Program Files\ShiftDrop\ShiftDrop.exe");
         Assert.False(p.OpenAtLogin);
         p.OpenAtLogin = true;
-        Assert.Equal("\"C:\\Program Files\\OpenShelf\\OpenShelf.exe\"", _registry.Values["OpenShelf"]);
+        Assert.Equal("\"C:\\Program Files\\ShiftDrop\\ShiftDrop.exe\"", _registry.Values["ShiftDrop"]);
         Assert.True(p.OpenAtLogin);
         p.OpenAtLogin = false;
         Assert.Empty(_registry.Values);
 
-        _registry.Values["OpenShelf"] = "\"elsewhere\"";   // the registry is the truth, not the file
+        _registry.Values["ShiftDrop"] = "\"elsewhere\"";   // the registry is the truth, not the file
         Assert.True(Store().OpenAtLogin);
     }
 

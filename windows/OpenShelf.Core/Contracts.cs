@@ -90,11 +90,20 @@ public interface IWheelCatalog
 {
     WheelContent Convert(IReadOnlyList<string> paths);
     WheelContent Tools(IReadOnlyList<string> paths);
+
+    /// <summary>Formats whose result can be dragged straight on into another app.</summary>
+    WheelContent Carry(IReadOnlyList<string> paths) => new([]);
 }
 
 /// <param name="Entries">In display order, everyday ones first. More than 7 are paged by the wheel (SPEC §2).</param>
 /// <param name="EmptyMessage">Toast shown instead of an empty wheel, e.g. "Keynote needs LibreOffice".</param>
-public sealed record WheelContent(IReadOnlyList<WheelEntry> Entries, string? EmptyMessage = null);
+public sealed record WheelContent(IReadOnlyList<WheelEntry> Entries, string? EmptyMessage = null)
+{
+    /// <summary>For a <see cref="WheelEntry.Submenu"/>: the name above the wheel (the wedge's title when null).</summary>
+    public string? Title { get; init; }
+    /// <summary>For a <see cref="WheelEntry.Submenu"/>: which wheel its entries belong to (the parent's when null).</summary>
+    public WheelKind? Kind { get; init; }
+}
 
 /// <param name="Id">Stable id, e.g. "convert.jpg", "tool.crop".</param>
 /// <param name="Title">Wedge label ("JPG", "Crop"); the wheel upper-cases it.</param>
@@ -102,12 +111,29 @@ public sealed record WheelContent(IReadOnlyList<WheelEntry> Entries, string? Emp
 /// <param name="IconPath">Optional image file shown instead of a glyph (an installed app's icon).</param>
 /// <param name="HasOptions">True when holding Alt should request the options window first (SPEC §2.3.1).</param>
 /// <param name="Run">Runs the entry. Called on the UI thread after the drop has returned; do long work asynchronously.</param>
-public sealed record WheelEntry(string Id, string Title, Func<WheelRun, Task> Run, string? Glyph = null, string? IconPath = null, bool HasOptions = false);
+public sealed record WheelEntry(string Id, string Title, Func<WheelRun, Task> Run, string? Glyph = null, string? IconPath = null, bool HasOptions = false)
+{
+    /// <summary>Resting on the wedge opens these entries in its place, with a way back.</summary>
+    public Func<WheelContent>? Submenu { get; init; }
+
+    /// <summary>True when the wedge only opens its <see cref="Submenu"/>; false when dropping on it also runs <see cref="Run"/>.</summary>
+    public bool IsCategory { get; init; }
+
+    /// <summary>Leads back to the wheel this one was opened from.</summary>
+    public bool IsBack { get; init; }
+
+    /// <summary>Resting on the wedge mid-drag starts this conversion and swaps the dragged files for its results.</summary>
+    public Func<IReadOnlyList<string>, CarryJob>? Carry { get; init; }
+}
 
 /// <param name="Pointer">Where the wedge was dropped or chosen; toasts and windows appear here.</param>
 /// <param name="OptionsRequested">Alt was held (or Alt+Return / Alt+digit used).</param>
 /// <param name="SourceShelf">Token from <see cref="IShelfService.DraggingShelf"/> or the shelf whose selection was used.</param>
-public sealed record WheelRun(IReadOnlyList<string> Paths, ScreenPoint Pointer, bool OptionsRequested, object? SourceShelf);
+public sealed record WheelRun(IReadOnlyList<string> Paths, ScreenPoint Pointer, bool OptionsRequested, object? SourceShelf)
+{
+    /// <summary>Nobody is there to answer questions (a watched folder, the command line): never open a dialog.</summary>
+    public bool Unattended { get; init; }
+}
 
 // ---------------------------------------------------------------- preferences
 

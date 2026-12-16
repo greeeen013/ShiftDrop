@@ -50,7 +50,7 @@ public sealed class ModelStore
     /// <param name="bundledDirectory">Folder checked before downloading; null for <c>models</c> beside the app. Pass an empty string for none.</param>
     public ModelStore(string? directory = null, ModelDefinition? definition = null, HttpMessageHandler? handler = null, string? bundledDirectory = null)
     {
-        _directory = directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenShelf", "models");
+        _directory = directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShiftDrop", "models");
         Definition = definition ?? ModelDefinition.U2Netp;
         _handler = handler;
         BundledDirectory = bundledDirectory ?? Path.Combine(AppContext.BaseDirectory, "models");
@@ -109,7 +109,7 @@ public sealed class ModelStore
             ? new HttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(15), AllowAutoRedirect = true, MaxAutomaticRedirections = 8 })
             : new HttpClient(_handler, disposeHandler: false);
         client.Timeout = Timeout.InfiniteTimeSpan;
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("OpenShelf", "1.0"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ShiftDrop", "1.0"));
         try
         {
             progress?.Report(0);

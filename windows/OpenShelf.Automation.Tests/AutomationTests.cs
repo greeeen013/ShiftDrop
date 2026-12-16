@@ -467,10 +467,10 @@ public class CoalescerTests
 
 public class ExplorerIntegrationTests : IDisposable
 {
-    private readonly string _root = @"Software\OpenShelfAutomationTests\" + Guid.NewGuid().ToString("N") + @"\Classes";
-    private const string Exe = @"C:\Program Files\OpenShelf\OpenShelf.exe";
+    private readonly string _root = @"Software\ShiftDropAutomationTests\" + Guid.NewGuid().ToString("N") + @"\Classes";
+    private const string Exe = @"C:\Program Files\ShiftDrop\ShiftDrop.exe";
 
-    public void Dispose() => Registry.CurrentUser.DeleteSubKeyTree(@"Software\OpenShelfAutomationTests", throwOnMissingSubKey: false);
+    public void Dispose() => Registry.CurrentUser.DeleteSubKeyTree(@"Software\ShiftDropAutomationTests", throwOnMissingSubKey: false);
 
     [Fact]
     public void RegisterWritesTheVerbAndIsIdempotent()
@@ -480,8 +480,8 @@ public class ExplorerIntegrationTests : IDisposable
         ExplorerIntegration.Register(Exe, _root);
         Assert.True(ExplorerIntegration.IsRegistered(Exe, _root));
 
-        using var verb = Registry.CurrentUser.OpenSubKey(_root + @"\*\shell\OpenShelf")!;
-        Assert.Equal("Open with OpenShelf", verb.GetValue(""));
+        using var verb = Registry.CurrentUser.OpenSubKey(_root + @"\*\shell\ShiftDrop")!;
+        Assert.Equal("Open with ShiftDrop", verb.GetValue(""));
         Assert.Equal("Document", verb.GetValue("MultiSelectModel"));
         using var cmd = verb.OpenSubKey("command")!;
         Assert.Equal("\"" + Exe + "\" wheel \"%1\"", cmd.GetValue(""));
@@ -491,9 +491,9 @@ public class ExplorerIntegrationTests : IDisposable
     public void RegisterAgainWithANewPathMovesTheEntry()
     {
         ExplorerIntegration.Register(Exe, _root);
-        ExplorerIntegration.Register(@"D:\Apps\OpenShelf.exe", _root);
+        ExplorerIntegration.Register(@"D:\Apps\ShiftDrop.exe", _root);
         Assert.False(ExplorerIntegration.IsRegistered(Exe, _root));
-        Assert.True(ExplorerIntegration.IsRegistered(@"D:\Apps\OpenShelf.exe", _root));
+        Assert.True(ExplorerIntegration.IsRegistered(@"D:\Apps\ShiftDrop.exe", _root));
     }
 
     [Fact]
@@ -508,7 +508,7 @@ public class ExplorerIntegrationTests : IDisposable
 
     [Theory]
     [InlineData("")]
-    [InlineData("OpenShelf.exe")]
+    [InlineData("ShiftDrop.exe")]
     [InlineData("C:\\a\"b.exe")]
     public void RejectsBadExePaths(string exe) =>
         Assert.Throws<ArgumentException>(() => ExplorerIntegration.Register(exe, _root));

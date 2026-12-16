@@ -44,7 +44,7 @@ public sealed record PdfInfo
     /// <summary>Whether <paramref name="producer"/> is a stamp a writer adds on its own.</summary>
     public static bool IsSystemProducer(string producer) =>
         producer.StartsWith("PDFsharp", StringComparison.OrdinalIgnoreCase) || producer.EndsWith("Quartz PDFContext", StringComparison.Ordinal) ||
-        producer.StartsWith("OpenShelf", StringComparison.OrdinalIgnoreCase);
+        producer.StartsWith("ShiftDrop", StringComparison.OrdinalIgnoreCase) || producer.StartsWith("OpenShelf", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>Reads, edits and removes PDF document information.</summary>

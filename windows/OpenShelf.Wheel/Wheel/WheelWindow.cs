@@ -18,7 +18,7 @@ namespace OpenShelf.Wheel;
 /// </summary>
 internal sealed partial class WheelWindow : Window
 {
-    private enum Phase { Hidden, Probing, Revealed, Absorbing, Keyboard }
+    private enum Phase { Hidden, Probing, Revealed, Absorbing, Keyboard, Carrying }
 
     private static readonly double Side = WheelGeometry.PanelSide;
     private static readonly Brush HitBrush = MakeHitBrush();
@@ -53,6 +53,9 @@ internal sealed partial class WheelWindow : Window
     private int? _pointerSlot;    // the wedge under the pointer, if it can be chosen
     private int? _lastWedge;
     private readonly PageTurnDwell _dwell = new();
+    private int? _dwellSlot;      // the wedge the dwell is being timed on
+    private readonly Stack<(WheelModel Model, int Page)> _parents = new();
+    private static readonly TimeSpan OptionalSubmenuDelay = TimeSpan.FromMilliseconds(650);
 
     private ScreenPoint _centrePx;
     private int _sidePx;
@@ -64,6 +67,8 @@ internal sealed partial class WheelWindow : Window
     public Action<WheelModel, ScreenPoint>? Unavailable { get; set; }
     /// <summary>A wedge was chosen: the model, entry, files, pointer, Alt held, keyboard wheel, the source shelf token.</summary>
     public Action<WheelModel, WheelEntry, IReadOnlyList<string>, ScreenPoint, bool, bool, object?>? Chosen { get; set; }
+    /// <summary>A carried conversion's drag is over.</summary>
+    public Action<CarryJob, CarryDrag.Outcome, string?>? CarryEnded { get; set; }
     /// <summary>A wheel opened or was switched to (for the tour).</summary>
     public Action<WheelModel, IReadOnlyList<string>, bool>? Opened { get; set; }
     /// <summary>The shelf a drag is coming out of right now.</summary>
@@ -226,6 +231,7 @@ internal sealed partial class WheelWindow : Window
         _visual = null;
         _slots = [];
         _page = 0;
+        _parents.Clear();
         _current = _pointerSlot = _lastWedge = null;
         _dwell.Update(false, _clock.Elapsed);
         _host.BeginAnimation(OpacityProperty, null);
@@ -247,7 +253,7 @@ internal sealed partial class WheelWindow : Window
             case Phase.Revealed:
                 SwitchKind(kind);   // swap contents in place
                 return;
-            case Phase.Probing or Phase.Absorbing or Phase.Keyboard:
+            case Phase.Probing or Phase.Absorbing or Phase.Keyboard or Phase.Carrying:
                 if (_phase == Phase.Probing) _kind = kind;
                 return;
         }
@@ -288,10 +294,16 @@ internal sealed partial class WheelWindow : Window
     /// <summary>Switches a mid-drag wheel to another kind, keeping the old one when the new has nothing to offer.</summary>
     private void SwitchKind(WheelKind kind)
     {
-        if (kind == _kind && _model is not null) return;
+        if (kind == _kind && _model is not null)
+        {
+            // The same keys again lead back to the categories.
+            if (_parents.Count > 0) OpenParent(root: true);
+            return;
+        }
         var model = BuildModel!(kind, _files);
         if (model.Items.Count == 0) { Unavailable?.Invoke(model, Native.CursorPos()); return; }
         _kind = kind;
+        _parents.Clear();
         Reveal(model, resetPage: true, announce: true);
         SetCurrent(_pointerSlot);
     }
@@ -299,7 +311,7 @@ internal sealed partial class WheelWindow : Window
     /// <summary>The left button was released: hide shortly, leaving room for a pending Drop to arrive first.</summary>
     public void DragEnded()
     {
-        if (_phase is Phase.Hidden or Phase.Keyboard) return;
+        if (_phase is Phase.Hidden or Phase.Keyboard or Phase.Carrying) return;
         _graceTimer.Stop();
         _graceTimer.Start();
     }
@@ -307,7 +319,7 @@ internal sealed partial class WheelWindow : Window
     /// <summary>A new drag began: nothing from before may stay open.</summary>
     public void DragBegan()
     {
-        if (_phase != Phase.Hidden) HideNow();
+        if (_phase is not (Phase.Hidden or Phase.Carrying)) HideNow();
     }
 
     /// <summary>Hides at once, or (animated) shrinks and fades out first.</summary>
@@ -510,8 +522,101 @@ internal sealed partial class WheelWindow : Window
 
     private void CheckDwell()
     {
-        var onTurn = _pointerSlot is { } p && p < _slots.Count && _slots[p].IsPageTurn;
-        if (_dwell.Update(onTurn, _clock.Elapsed) && _pointerSlot is { } slot) TurnPage(slot);
+        var slot = _pointerSlot is { } p && p < _slots.Count ? p : (int?)null;
+        var entry = slot is { } at ? EntryAt(at) : null;
+        // Moving straight from one such wedge to another starts the wait again.
+        if (slot != _dwellSlot) { _dwellSlot = slot; _dwell.Update(false, _clock.Elapsed); }
+        var carries = entry?.Carry is not null && _phase == Phase.Revealed;
+        var opens = slot is { } s && (_slots[s].IsPageTurn || entry is { IsBack: true } || entry?.Submenu is not null || carries);
+        var delay = entry is { Submenu: not null, IsCategory: false } ? OptionalSubmenuDelay : PageTurnDwell.Delay;
+        if (!_dwell.Update(opens, _clock.Elapsed, delay) || slot is not { } chosen) return;
+        if (carries) StartCarry(entry!);
+        else OpenSlot(chosen);
+    }
+
+    private WheelEntry? EntryAt(int slot) =>
+        _model is { } m && slot >= 0 && slot < _slots.Count && _slots[slot].Kind == SlotKind.Item ? m.Items[_slots[slot].Item] : null;
+
+    /// <summary>Whether a wedge only leads somewhere else in the wheel: a page, a category or back.</summary>
+    private bool OnlyOpens(int slot) => _slots[slot].IsPageTurn || EntryAt(slot) is { IsBack: true } or { IsCategory: true };
+
+    /// <summary>Turns the page, opens the submenu or goes back, whichever the wedge is for.</summary>
+    private void OpenSlot(int slot)
+    {
+        if (_slots[slot].IsPageTurn) { TurnPage(slot); return; }
+        if (EntryAt(slot) is not { } entry) return;
+        if (entry.IsBack) { OpenParent(); return; }
+        if (entry.Submenu is null || _model is null) return;
+        var content = entry.Submenu();
+        if (content.Entries.Count == 0) { ShowHint(L.T(content.EmptyMessage ?? "Nothing to do with these files")); return; }
+        _parents.Push((_model, _page));
+        var back = new WheelEntry("wheel.back", "Back", _ => Task.CompletedTask, "undo-2") { IsBack = true };
+        ShowLevel(new WheelModel(content.Kind ?? _model.Kind, [back, .. content.Entries], content.EmptyMessage) { Title = content.Title ?? entry.Title }, 0);
+        Opened?.Invoke(_model!, _files, _phase == Phase.Keyboard);
+        Log.Write($"submenu opened: {entry.Id}");
+    }
+
+    private readonly PressCatcher _press = new();
+
+    private void OpenParent(bool root = false)
+    {
+        if (_parents.Count == 0) return;
+        var (model, page) = _parents.Pop();
+        while (root && _parents.Count > 0) (model, page) = _parents.Pop();
+        ShowLevel(model, page);
+    }
+
+    private void ShowLevel(WheelModel model, int page)
+    {
+        // The new wedges arrive under a resting pointer: it has to leave and come back before one of them opens.
+        _dwell.PageDidTurn(true, _clock.Elapsed);
+        _page = page;
+        Reveal(model, resetPage: false, announce: false);
+        if (_phase == Phase.Keyboard) SetCurrent(WheelKeyboardNavigator.Step(null, _slots, StepDirection.Clockwise));
+        else
+        {
+            // The wedge count changed, so what is under the pointer did too.
+            _pointerSlot = _pointerSlot is null ? null : PointerWedge();
+            _lastWedge = _pointerSlot;
+            SetCurrent(_pointerSlot);
+        }
+        _dwellSlot = _pointerSlot;
+        if (model.Items.Any(i => i.Carry is not null)) Dispatcher.BeginInvoke(_press.WarmUp, DispatcherPriority.Background);
+    }
+
+    private int? PointerWedge()
+    {
+        var p = Native.CursorPos();
+        var at = new Point((p.X - _centrePx.X) / _scalePx + Side / 2, (p.Y - _centrePx.Y) / _scalePx + Side / 2);
+        return WedgeUnder(at) is { } i && !_slots[i].IsEmpty ? i : null;
+    }
+
+    // ---- Carrying a conversion into another app ----
+
+    /// <summary>Starts converting, ends the source's drag and begins our own with the results, all under one press of the button.</summary>
+    private async void StartCarry(WheelEntry entry)
+    {
+        var files = _files;
+        CarryJob job;
+        try { job = entry.Carry!(files); }
+        catch (Exception ex) { Log.Error("carry start", ex); ShowHint(L.T("Something went wrong")); return; }
+
+        Log.Write($"carry: {entry.Title} for {files.Count} file(s)");
+        HideNow();
+        _phase = Phase.Carrying;
+        var outcome = (Outcome: CarryDrag.Outcome.Cancelled, Error: (string?)null);
+        try
+        {
+            _press.Prepare();
+            CarryDrag.CancelSourceDrag();
+            await Task.Delay(50);   // the source's drag loop ends and lets go of the mouse
+            if (Native.IsDown(Native.VK_LBUTTON) && await _press.TakeAsync()) outcome = CarryDrag.Run(_press.Source, job, _press.StepAside);
+            else Log.Write("carry: the button came up too early");
+        }
+        catch (Exception ex) { Log.Error("carry", ex); outcome = (CarryDrag.Outcome.Failed, ex.Message); }
+        finally { _press.StepAside(); _phase = Phase.Hidden; }
+        try { CarryEnded?.Invoke(job, outcome.Outcome, outcome.Error); }
+        catch (Exception ex) { Log.Error("carry ended", ex); }
     }
 
     private void OnTick()
@@ -550,10 +655,10 @@ internal sealed partial class WheelWindow : Window
         if (_model is null || _phase is not (Phase.Revealed or Phase.Keyboard)) return;
         if (_current is not { } slot || slot >= _slots.Count || _slots[slot].IsEmpty)
         {
-            ShowHint("Choose a wedge with the arrow keys");
+            ShowHint(L.T("Choose a wedge with the arrow keys"));
             return;
         }
-        if (_slots[slot].IsPageTurn) { TurnPage(slot); return; }
+        if (OnlyOpens(slot)) { OpenSlot(slot); return; }
         RunSlot(slot, options);
     }
 

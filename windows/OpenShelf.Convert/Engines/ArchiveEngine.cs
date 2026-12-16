@@ -246,7 +246,7 @@ public sealed class ArchiveEngine : IConversionEngine
             }
             catch (InvalidDataException) when (IsEncrypted(entry))
             {
-                throw ConversionException.Failed($"“{Path.GetFileName(source)}” is password-protected; OpenShelf can’t open encrypted archives.");
+                throw ConversionException.Failed($"“{Path.GetFileName(source)}” is password-protected; ShiftDrop can’t open encrypted archives.");
             }
         }
     }

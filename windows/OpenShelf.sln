@@ -101,6 +101,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenShelf.Tools.MediaEditor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenShelf.Tools.MediaEditors.Demo", "OpenShelf.Tools.MediaEditors.Demo\OpenShelf.Tools.MediaEditors.Demo.csproj", "{FC911EFF-DD21-4FAC-85F0-1CCCCB112D76}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenShelf.App.Tests", "OpenShelf.App.Tests\OpenShelf.App.Tests.csproj", "{7A095C10-4010-4F72-82DF-98C3C9CB9A74}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -699,6 +701,18 @@ Global
 		{FC911EFF-DD21-4FAC-85F0-1CCCCB112D76}.Release|x64.Build.0 = Release|Any CPU
 		{FC911EFF-DD21-4FAC-85F0-1CCCCB112D76}.Release|x86.ActiveCfg = Release|Any CPU
 		{FC911EFF-DD21-4FAC-85F0-1CCCCB112D76}.Release|x86.Build.0 = Release|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Debug|x64.Build.0 = Debug|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Debug|x86.Build.0 = Debug|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Release|x64.ActiveCfg = Release|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Release|x64.Build.0 = Release|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Release|x86.ActiveCfg = Release|Any CPU
+		{7A095C10-4010-4F72-82DF-98C3C9CB9A74}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

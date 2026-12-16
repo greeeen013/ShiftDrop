@@ -34,7 +34,7 @@ public static class TourSteps
     /// <summary>One line on why this matters, under the title.</summary>
     public static string Summary(this TourStep step) => step switch
     {
-        TourStep.Welcome => "Learn OpenShelf by doing it, with files made for practice.",
+        TourStep.Welcome => "Learn ShiftDrop by doing it, with files made for practice.",
         TourStep.Convert => "Any file becomes the format you need, saved right next to it.",
         TourStep.Markdown => "Notes become a typeset document: headings, lists, tables and code.",
         TourStep.Tools => "Crop, annotate, redact, resize and more, without opening an editor app.",

@@ -87,15 +87,15 @@ public sealed class ImageEngine : IConversionEngine
         }
         catch (MagickMissingDelegateErrorException)
         {
-            throw ConversionException.Failed($"This version of OpenShelf can’t write {format.Title()} files.");
+            throw ConversionException.Failed($"This version of ShiftDrop can’t write {format.Title()} files.");
         }
         catch (MagickException e) when (e is not MagickMissingDelegateErrorException && e.Message.Contains("delegate", StringComparison.OrdinalIgnoreCase))
         {
-            throw ConversionException.Failed($"“{Path.GetFileName(source)}” is in a format OpenShelf can’t read.");
+            throw ConversionException.Failed($"“{Path.GetFileName(source)}” is in a format ShiftDrop can’t read.");
         }
         catch (MagickCorruptImageErrorException)
         {
-            throw ConversionException.Failed($"“{Path.GetFileName(source)}” is damaged or in a format OpenShelf can’t read.");
+            throw ConversionException.Failed($"“{Path.GetFileName(source)}” is damaged or in a format ShiftDrop can’t read.");
         }
         catch (MagickException e)
         {

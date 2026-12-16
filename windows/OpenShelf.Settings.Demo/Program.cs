@@ -106,7 +106,7 @@ internal sealed class FakeInstaller : IToolInstallerUi
 {
     public IReadOnlyList<ToolRow> Tools { get; } =
     [
-        new("ffmpeg", "ffmpeg", "Video, audio and GIF formats: MKV, WebM, AVI, WMV, MP3, OGG, Opus and more.", true, @"C:\Users\you\AppData\Local\OpenShelf\tools\ffmpeg\ffmpeg.exe", true),
+        new("ffmpeg", "ffmpeg", "Video, audio and GIF formats: MKV, WebM, AVI, WMV, MP3, OGG, Opus and more.", true, @"C:\Users\you\AppData\Local\ShiftDrop\tools\ffmpeg\ffmpeg.exe", true),
         new("libreoffice", "LibreOffice", "Office documents, slides and spreadsheets: DOCX, PPTX, XLSX, ODT and more.", false, null, false),
         new("pandoc", "Pandoc", "Markdown, Word, EPUB and OpenDocument text conversions.", true, @"C:\Program Files\Pandoc\pandoc.exe", false),
         new("calibre", "calibre", "E-books: EPUB, MOBI, AZW3 and more.", false, null, false),

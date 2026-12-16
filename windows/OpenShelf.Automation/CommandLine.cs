@@ -49,21 +49,21 @@ public static class CommandLine
     }
 
     public const string Help = """
-        OpenShelf command line
+        ShiftDrop command line
 
         Usage:
-          OpenShelf.exe                                   Start OpenShelf (or show Settings if it is running)
-          OpenShelf.exe convert --to <format> <files...>  Convert the files and save the results next to them
-          OpenShelf.exe shelf <files...>                  Put the files on a shelf
-          OpenShelf.exe wheel <files...>                  Open the Convert wheel at the pointer for the files
-          OpenShelf.exe --help                            Show this text
+          ShiftDrop.exe                                   Start ShiftDrop (or show Settings if it is running)
+          ShiftDrop.exe convert --to <format> <files...>  Convert the files and save the results next to them
+          ShiftDrop.exe shelf <files...>                  Put the files on a shelf
+          ShiftDrop.exe wheel <files...>                  Open the Convert wheel at the pointer for the files
+          ShiftDrop.exe --help                            Show this text
 
         Options:
           -t, --to <format>   Target format for convert, e.g. jpg, png, pdf, mp4, mp3, zip
           --                  Treat everything after it as a file name
 
         Relative paths are taken from the current folder. The commands are handed to the running
-        OpenShelf, which is started first if needed.
+        ShiftDrop, which is started first if needed.
         """;
 
     /// <param name="args">Arguments without the exe path.</param>

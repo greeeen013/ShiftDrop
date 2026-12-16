@@ -139,7 +139,7 @@ internal static class Qa
                 break;
             }
             case "shot": Shot(a[0], a.Length >= 5 ? new Rectangle(I(1), I(2), I(3), I(4)) : null); break;
-            case "windows": Windows(a.Length > 0 ? a[0] : "OpenShelf"); break;
+            case "windows": Windows(a.Length > 0 ? a[0] : "ShiftDrop"); break;
             case "pos": { GetCursorPos(out var p); Console.WriteLine($"cursor {p.X},{p.Y}"); break; }
             case "monitors": EnumDisplayMonitors(0, 0, (nint m, nint h, ref RECT r, nint d) => { Console.WriteLine($"monitor {r.L},{r.T} {r.R - r.L}x{r.B - r.T}"); return true; }, 0); break;
             case "resources":

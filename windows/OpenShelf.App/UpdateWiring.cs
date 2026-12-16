@@ -17,11 +17,11 @@ internal static class UpdateWiring
 
         service.Prompts.Notify = message => OnUi(() => toasts.Show(message, pointer()));
         service.Prompts.ConfirmInstall = version => AskAsync(
-            $"OpenShelf {version} is available (you have {service.CurrentVersion}).\n\nDownload it and restart OpenShelf now?",
+            $"ShiftDrop {version} is available (you have {service.CurrentVersion}).\n\nDownload it and restart ShiftDrop now?",
             "Update available",
-            then: () => toasts.Show($"Downloading OpenShelf {version}…", pointer()));
+            then: () => toasts.Show($"Downloading ShiftDrop {version}…", pointer()));
         service.Prompts.ConfirmRestart = version => AskAsync(
-            $"OpenShelf {version} has been downloaded.\n\nRestart OpenShelf to finish updating? If you choose No, it installs the next time OpenShelf starts.",
+            $"ShiftDrop {version} has been downloaded.\n\nRestart ShiftDrop to finish updating? If you choose No, it installs the next time ShiftDrop starts.",
             "Update ready");
         service.Prompts.BeforeRestart = beforeRestart;
         return service;
@@ -51,7 +51,7 @@ internal static class UpdateWiring
     {
         try
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenShelf", "logs");
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShiftDrop", "logs");
             Directory.CreateDirectory(folder);
             File.AppendAllText(Path.Combine(folder, "openshelf.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [update] {message}{Environment.NewLine}");
         }

@@ -43,7 +43,7 @@ public sealed class RunKeyRegistry : IRunKeyRegistry
 /// </summary>
 public sealed class PreferencesStore : IPreferences, IDisposable
 {
-    public const string RunValueName = "OpenShelf";
+    public const string RunValueName = "ShiftDrop";
     public static readonly HotKey DefaultHotKey = new(Modifiers.Control | Modifiers.Alt, 0x20);
 
     private readonly string _path;
@@ -73,7 +73,7 @@ public sealed class PreferencesStore : IPreferences, IDisposable
     }
 
     public static string DefaultPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenShelf", "preferences.json");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ShiftDrop", "preferences.json");
 
     public event Action? Changed;
 

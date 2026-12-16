@@ -118,7 +118,7 @@ internal static class PdfFiles
         {
             throw new PdfToolException(PdfToolErrorKind.Unwritable,
                 e is UnauthorizedAccessException
-                    ? $"OpenShelf doesn’t have permission to save in “{FolderName(directory)}”."
+                    ? $"ShiftDrop doesn’t have permission to save in “{FolderName(directory)}”."
                     : e.Message.Contains("space", StringComparison.OrdinalIgnoreCase)
                         ? "There isn’t enough free space to save the result."
                         : $"The result couldn’t be saved in “{FolderName(directory)}”.",

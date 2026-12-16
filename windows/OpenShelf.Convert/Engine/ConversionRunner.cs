@@ -53,13 +53,15 @@ public sealed class ConversionRunner(Converter converter)
     /// <summary>Converts <paramref name="paths"/> to <paramref name="format"/>, saving beside each original.</summary>
     /// <param name="options">Output settings; the caller reads them once when the batch starts so a change mid-batch does not mix two kinds of output.</param>
     /// <param name="onJobSaved">Called with each job's files as soon as they are written, before the rest finish.</param>
+    /// <param name="destinationDirectory">Folder for the results; null saves beside each original.</param>
     public Task<BatchResult> ConvertAsync(
         IReadOnlyList<string> paths,
         OutputFormat format,
         ConversionOptions? options = null,
         IProgress<BatchProgress>? progress = null,
         CancellationToken cancellationToken = default,
-        Action<IReadOnlyList<string>>? onJobSaved = null)
+        Action<IReadOnlyList<string>>? onJobSaved = null,
+        string? destinationDirectory = null)
     {
         options ??= ConversionOptions.Automatic;
         return RunJobsAsync(Jobs(paths, format), async (sources, stagingDirectory, jobProgress, ct) =>
@@ -70,7 +72,7 @@ public sealed class ConversionRunner(Converter converter)
                 OutputDirectory = stagingDirectory,
             };
             return await converter.ConvertAsync(request, jobProgress, ct).ConfigureAwait(false);
-        }, progress, cancellationToken, onJobSaved);
+        }, progress, cancellationToken, onJobSaved, destinationDirectory);
     }
 
     /// <summary>The general runner behind <see cref="ConvertAsync"/>, for one-click tools too: runs
@@ -81,7 +83,8 @@ public sealed class ConversionRunner(Converter converter)
         Func<IReadOnlyList<string>, string, IProgress<double>, CancellationToken, Task<IReadOnlyList<string>>> operation,
         IProgress<BatchProgress>? progress = null,
         CancellationToken cancellationToken = default,
-        Action<IReadOnlyList<string>>? onJobSaved = null)
+        Action<IReadOnlyList<string>>? onJobSaved = null,
+        string? destinationDirectory = null)
     {
         if (jobs.Count == 0) return new BatchResult([], false);
         // Batches queue behind each other so their cards do not collide.
@@ -101,7 +104,7 @@ public sealed class ConversionRunner(Converter converter)
                     progress?.Report(new BatchProgress(current, jobs.Count, Math.Clamp(fraction, 0, 1), name)));
                 try
                 {
-                    var outputs = await RunJobAsync(sources, operation, jobProgress, cancellationToken).ConfigureAwait(false);
+                    var outputs = await RunJobAsync(sources, operation, jobProgress, destinationDirectory, cancellationToken).ConfigureAwait(false);
                     results.Add(new JobResult(sources, outputs, null));
                     onJobSaved?.Invoke(outputs);
                 }
@@ -129,9 +132,10 @@ public sealed class ConversionRunner(Converter converter)
         IReadOnlyList<string> sources,
         Func<IReadOnlyList<string>, string, IProgress<double>, CancellationToken, Task<IReadOnlyList<string>>> operation,
         IProgress<double> progress,
+        string? destinationDirectory,
         CancellationToken cancellationToken)
     {
-        var destination = Path.GetDirectoryName(Path.GetFullPath(sources[0].TrimEnd('\\', '/'))) ?? ".";
+        var destination = destinationDirectory ?? Path.GetDirectoryName(Path.GetFullPath(sources[0].TrimEnd('\\', '/'))) ?? ".";
         var staging = Path.Combine(destination, ".os-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {

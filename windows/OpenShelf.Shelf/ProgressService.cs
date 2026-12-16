@@ -131,8 +131,8 @@ internal sealed class ProgressWindow : Window
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
         TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
-        _title.Text = title;
-        _detail.Text = $"0 of {total} saved";
+        _title.Text = L.T(title);
+        _detail.Text = L.T($"0 of {total} saved");
 
         SourceInitialized += (_, _) =>
         {
@@ -197,7 +197,7 @@ internal sealed class ProgressWindow : Window
         _cancelled = true;
         _cancelBack.Background = Theme.White(0.06);
         _cancelGlyph.Foreground = Theme.White(0.3);
-        _detail.Text = "Cancelling…";
+        _detail.Text = L.T("Cancelling…");
         try { _cancel.Cancel(); } catch (Exception ex) { Log.Error("Progress cancel", ex); }
     }
 
@@ -237,7 +237,7 @@ internal sealed class ProgressWindow : Window
     {
         if (_closed || _cancelled) return;
         completed = Math.Clamp(completed, 0, _total);
-        _detail.Text = detail ?? $"{completed} of {_total} saved";
+        _detail.Text = L.T(detail ?? $"{completed} of {_total} saved");
         double value = (completed + Math.Clamp(fraction ?? 0, 0, 1)) / _total;
         Motion.Animate(_fill, WidthProperty, Math.Clamp(value, 0, 1) * BarWidth, 180, Motion.EaseOut);
     }

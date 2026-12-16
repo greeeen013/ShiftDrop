@@ -52,7 +52,7 @@ public sealed class EdgePrinter
     public bool IsAvailable => _locate() is not null;
 
     public static ConversionException Missing() =>
-        ConversionException.Failed("Microsoft Edge isn’t installed, and OpenShelf uses it to make PDFs from documents and tables. Install Microsoft Edge and try again.");
+        ConversionException.Failed("Microsoft Edge isn’t installed, and ShiftDrop uses it to make PDFs from documents and tables. Install Microsoft Edge and try again.");
 
     /// <summary>The command line for printing <paramref name="htmlPath"/> to <paramref name="pdfPath"/>.</summary>
     public static List<string> Arguments(string htmlPath, string pdfPath, string profile) =>

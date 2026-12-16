@@ -61,7 +61,7 @@ internal sealed class TourWindow : Window
         _session = session;
         _host = host;
 
-        Title = "OpenShelf Tour";
+        Title = "ShiftDrop Tour";
         ResizeMode = ResizeMode.CanMinimize;
         SizeToContent = SizeToContent.WidthAndHeight;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -151,7 +151,7 @@ internal sealed class TourWindow : Window
         var badge = new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(8), Background = TourKit.Accent, Child = WheelMark(18) };
         header.Children.Add(badge);
         var titles = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        titles.Children.Add(TourKit.Text_("OpenShelf", 14, weight: FontWeights.SemiBold));
+        titles.Children.Add(TourKit.Text_("ShiftDrop", 14, weight: FontWeights.SemiBold));
         titles.Children.Add(TourKit.Text_("Guided tour", 11, TourKit.Text3));
         header.Children.Add(titles);
         DockPanel.SetDock(header, Dock.Top);
@@ -525,7 +525,7 @@ internal sealed class TourWindow : Window
         }
         body.Children.Add(Labeled("Practice files", [.. practice]));
 
-        var login = new TourSwitch("Open OpenShelf at login") { IsOn = _host.Preferences.OpenAtLogin };
+        var login = new TourSwitch("Open ShiftDrop at login") { IsOn = _host.Preferences.OpenAtLogin };
         login.Toggled += on =>
         {
             try { _host.Preferences.OpenAtLogin = on; }

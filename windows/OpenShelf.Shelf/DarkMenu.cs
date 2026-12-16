@@ -95,7 +95,7 @@ internal sealed class DarkMenu : Window
         }
         var text = new TextBlock
         {
-            Text = entry.Label, FontSize = 13.5, Foreground = entry.Enabled ? Label : Dim,
+            Text = L.T(entry.Label), FontSize = 13.5, Foreground = entry.Enabled ? Label : Dim,
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(anyGlyph ? 0 : 10, 0, 16, 0),
         };
         Grid.SetColumn(text, c);

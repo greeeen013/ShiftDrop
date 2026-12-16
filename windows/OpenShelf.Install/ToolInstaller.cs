@@ -89,7 +89,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
         _locations = _options.Locations ?? new ToolLocations { OwnToolsRoot = installRoot };
         _signatures = _options.Signatures ?? new AuthenticodeVerifier();
         _client = new HttpClient(handler, disposeHandler) { Timeout = Timeout.InfiniteTimeSpan };
-        _client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("OpenShelf", "1.0"));
+        _client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ShiftDrop", "1.0"));
         _client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
         _http = new SourceHttp(_client, _options.RequestTimeout);
         _ownsClient = true;
@@ -167,7 +167,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
     }
 
     private ToolDefinition Definition(string id) =>
-        _definitions.FirstOrDefault(t => t.Id == id) ?? throw new ToolInstallException($"“{id}” isn’t a tool OpenShelf can install.", InstallFailureKind.Other);
+        _definitions.FirstOrDefault(t => t.Id == id) ?? throw new ToolInstallException($"“{id}” isn’t a tool ShiftDrop can install.", InstallFailureKind.Other);
 
     private void NotifyChanged()
     {
@@ -182,7 +182,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
     {
         var tool = Definition(id);
         if (_root.Length == 0)
-            throw new ToolInstallException("OpenShelf couldn’t find a place to keep tools on this PC.", InstallFailureKind.Other);
+            throw new ToolInstallException("ShiftDrop couldn’t find a place to keep tools on this PC.", InstallFailureKind.Other);
         if (!_active.TryAdd(id, true))
             throw new ToolInstallException($"{tool.Name} is already being installed.", InstallFailureKind.Other);
         try
@@ -480,7 +480,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
                 return (Path.GetDirectoryName(exe)!, null);
             }
             default:
-                throw new ToolInstallException($"“{tool.Id}” isn’t a tool OpenShelf can install.", InstallFailureKind.Other);
+                throw new ToolInstallException($"“{tool.Id}” isn’t a tool ShiftDrop can install.", InstallFailureKind.Other);
         }
     }
 
@@ -508,7 +508,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new ToolInstallException($"OpenShelf couldn’t put {tool.Name} in place. Close anything that is using it and try again.", InstallFailureKind.Other, e.Message, e);
+            throw new ToolInstallException($"ShiftDrop couldn’t put {tool.Name} in place. Close anything that is using it and try again.", InstallFailureKind.Other, e.Message, e);
         }
         if (old is not null) TryDelete(old);
     }
@@ -537,7 +537,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
         }
         NotifyChanged();
         if (Find(tool) is null)
-            throw new ToolInstallException($"winget installed {tool.Name}, but OpenShelf can’t find it yet. Restart OpenShelf, or sign out and back in.", InstallFailureKind.Winget);
+            throw new ToolInstallException($"winget installed {tool.Name}, but ShiftDrop can’t find it yet. Restart ShiftDrop, or sign out and back in.", InstallFailureKind.Winget);
     }
 
     public InstallPhase? PhaseOf(string id) => _phases.TryGetValue(id, out var phase) ? phase : null;

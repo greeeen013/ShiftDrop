@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-  Publishes OpenShelf for Windows and packs the Velopack installer, portable zip and update feed.
+  Publishes ShiftDrop for Windows and packs the Velopack installer, portable zip and update feed.
 
 .EXAMPLE
   .\windows\scripts\package.ps1 -Version 0.1.0
 
 .DESCRIPTION
   Output goes to windows\.artifacts\release:
-    OpenShelf-win-Setup.exe             installer (per-user, no admin)        [x64]
-    OpenShelf-win-Portable.zip          portable build                        [x64]
-    OpenShelfApp-<version>-full.nupkg  full update package (pack id OpenShelfApp)
-    OpenShelfApp-<version>-delta.nupkg delta from the previous release, when one is in the folder
+    ShiftDrop-win-Setup.exe             installer (per-user, no admin)        [x64]
+    ShiftDrop-win-Portable.zip          portable build                        [x64]
+    ShiftDropApp-<version>-full.nupkg  full update package (pack id ShiftDropApp)
+    ShiftDropApp-<version>-delta.nupkg delta from the previous release, when one is in the folder
     releases.win.json, RELEASES-win     the update feed the app reads
   With -Arch arm64 or both, the arm64 build uses its own channel, so the files are named *-win-arm64-* and
   the feed is releases.win-arm64.json. An installed copy only ever follows its own channel.
@@ -66,8 +66,8 @@ function Invoke-Native([string]$Exe, [string[]]$Arguments) {
 }
 
 # The pack id is also the install folder (%LOCALAPPDATA%\<id>), and Velopack deletes that whole folder on uninstall.
-# OpenShelf keeps logs, models and downloaded tools in %LOCALAPPDATA%\OpenShelf, so the id must differ from that.
-$packId = 'OpenShelfApp'
+# ShiftDrop keeps logs, models and downloaded tools in %LOCALAPPDATA%\ShiftDrop, so the id must differ from that.
+$packId = 'ShiftDropApp'
 
 $vpk = Get-Vpk
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -92,10 +92,10 @@ foreach ($t in $targets) {
         'pack',
         '--packId', $packId,
         '--packVersion', $Version,
-        '--packTitle', 'OpenShelf',
-        '--packAuthors', 'OpenShelf',
+        '--packTitle', 'ShiftDrop',
+        '--packAuthors', 'ShiftDrop',
         '--packDir', $publish,
-        '--mainExe', 'OpenShelf.exe',
+        '--mainExe', 'ShiftDrop.exe',
         '--runtime', $t.Rid,
         '--channel', $t.Channel,
         '--icon', $icon,
@@ -109,12 +109,12 @@ foreach ($t in $targets) {
     Write-Host "== Packing $($t.Rid) (channel $($t.Channel))"
     Invoke-Native $vpk $pack
 
-    # Give the installer and the portable zip the friendly name (OpenShelf-win-Setup.exe) and keep the feed's asset list in step.
+    # Give the installer and the portable zip the friendly name (ShiftDrop-win-Setup.exe) and keep the feed's asset list in step.
     $assetsFile = Join-Path $out "assets.$($t.Channel).json"
     $assets = Get-Content $assetsFile -Raw | ConvertFrom-Json
     foreach ($a in $assets) {
         if ($a.Type -in 'Installer', 'Portable') {
-            $friendly = $a.RelativeFileName -replace "^$packId-", 'OpenShelf-'
+            $friendly = $a.RelativeFileName -replace "^$packId-", 'ShiftDrop-'
             Move-Item (Join-Path $out $a.RelativeFileName) (Join-Path $out $friendly) -Force
             $a.RelativeFileName = $friendly
         }

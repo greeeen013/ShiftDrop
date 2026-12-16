@@ -14,7 +14,7 @@ public sealed class FactWhenAttribute : FactAttribute
         var reason = condition switch
         {
             "OcrLanguage" => OcrLanguages.IsAvailable ? null : "No Windows OCR language is installed on this machine.",
-            "Model" => new ModelStore().IsModelAvailable ? null : "The Remove Background model is not downloaded (run EnsureModelAsync once, or set it in %LOCALAPPDATA%\\OpenShelf\\models).",
+            "Model" => new ModelStore().IsModelAvailable ? null : "The Remove Background model is not downloaded (run EnsureModelAsync once, or set it in %LOCALAPPDATA%\\ShiftDrop\\models).",
             _ => null,
         };
         if (reason is not null) Skip = reason;

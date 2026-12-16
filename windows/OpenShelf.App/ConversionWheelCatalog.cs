@@ -1,3 +1,4 @@
+using System.IO;
 using OpenShelf.Convert;
 using OpenShelf.Core;
 using OpenShelf.Settings;
@@ -39,24 +40,57 @@ public sealed class ConversionWheelCatalog(
                 Id: "convert." + format.Id(),
                 Title: format.Title(),
                 Run: run => RunAsync(format, run),
-                HasOptions: format.HasOptions()))
+                HasOptions: format.HasOptions())
+            {
+                Submenu = format == OutputFormat.Mp3 && preferences.GetBitrateInWheel() ? () => Bitrates(format) : null,
+            })
             .ToList();
         return new WheelContent(entries, MissingToolAdvice.EmptyMessage(paths, formats, tools));
+    }
+
+    /// <summary>The sizes MP3 usually comes in; dropping on MP3 itself uses the saved setting.</summary>
+    private WheelContent Bitrates(OutputFormat format)
+    {
+        var entries = new[] { 320, 256, 192, 128 }.Select(kbps => new WheelEntry(
+            Id: "convert." + format.Id(),
+            Title: $"{kbps} kbps",
+            Run: run => RunAsync(format, run, CurrentOptions() with { Audio = new AudioOptions { BitrateKbps = kbps } }))).ToList();
+        return new WheelContent(entries) { Title = format.Title() };
+    }
+
+    /// <summary>The same formats, for results that go straight on into another app: those that give one file per original.</summary>
+    public WheelContent Carry(IReadOnlyList<string> paths)
+    {
+        var formats = ConversionCatalog.Formats(paths, ExternalToolsProvider.Default.Current, MediaProbe.HasAudioTrack)
+            .Where(format => format.FileExtension() is not null && paths.All(path => SaveTarget.OneFilePerSource(path, format)));
+        return new WheelContent(formats.Select(format => new WheelEntry("convert." + format.Id(), format.Title(), run => RunAsync(format, run))
+        {
+            Carry = files => CarryConversion.Start(files, format, CurrentOptions()),
+        }).ToList());
     }
 
     public WheelContent Tools(IReadOnlyList<string> paths) =>
         ToolsProvider?.Invoke(paths) ?? new WheelContent([], "Tools arrive in a later build");
 
     /// <summary>Runs one format over the files, as a wedge does. Also used by watched folders and the command line.</summary>
-    public async Task<BatchResult?> RunAsync(OutputFormat format, WheelRun run)
+    public async Task<BatchResult?> RunAsync(OutputFormat format, WheelRun run, ConversionOptions? chosenOptions = null)
     {
-        var options = CurrentOptions();
-        if (run.OptionsRequested && format.HasOptions() && OptionsPrompt is { } prompt)
+        var options = chosenOptions ?? CurrentOptions();
+        if (chosenOptions is null && run.OptionsRequested && format.HasOptions() && OptionsPrompt is { } prompt)
         {
             var chosen = await prompt(format, run.Paths, run.Pointer);
             if (chosen is null) return null;
             options = chosen;
         }
+
+        SaveTarget? target;
+        try { target = SaveTarget.Resolve(preferences, format, run); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            toasts.Show(L.T("The folder for converted files can't be used. Check it in Settings."), run.Pointer);
+            return null;
+        }
+        if (target is null) return null;
 
         using var cancel = new CancellationTokenSource();
         var jobs = ConversionRunner.Jobs(run.Paths, format).Count;
@@ -66,11 +100,13 @@ public sealed class ConversionWheelCatalog(
         {
             var result = await Task.Run(() => ConversionRunner.Default.ConvertAsync(
                 run.Paths, format, options, reporter, cancel.Token,
-                saved =>
+                written =>
                 {
+                    var saved = target.Apply(written);
                     Saved?.Invoke(saved);
                     System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => shelves.AddResults(saved, run.SourceShelf));
-                }));
+                },
+                target.Folder));
             card.Finish(Summary(format, result));
             return result;
         }

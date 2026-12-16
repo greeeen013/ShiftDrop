@@ -14,7 +14,7 @@ namespace OpenShelf.Tour;
 /// </summary>
 public static class PracticeFiles
 {
-    public static string DefaultFolder => Path.Combine(Path.GetTempPath(), "OpenShelf Practice");
+    public static string DefaultFolder => Path.Combine(Path.GetTempPath(), "ShiftDrop Practice");
 
     public static string PathOf(PracticeFile file, string folder) => Path.Combine(folder, TourInstructions.FileName(file));
 

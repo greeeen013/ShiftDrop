@@ -158,7 +158,7 @@ internal sealed partial class WheelWindow
         if (_phase is not (Phase.Revealed or Phase.Keyboard)) return;
         if (WheelBadges.SlotForKey(digit.ToString(), _slots) is not { } slot) return;
         SetCurrent(slot);
-        if (_slots[slot].IsPageTurn) TurnPage(slot);
+        if (OnlyOpens(slot)) OpenSlot(slot);
         else RunSlot(slot, options);
     }
 
@@ -168,7 +168,7 @@ internal sealed partial class WheelWindow
     public bool OpenKeyboard(IReadOnlyList<string> files, ScreenPoint pointer, object? source)
     {
         var models = new Dictionary<WheelKind, WheelModel>();
-        foreach (var kind in WheelCycle.Order) models[kind] = BuildModel!(kind, files);
+        foreach (var kind in WheelCycle.Order) models[kind] = WithoutCarry(BuildModel!(kind, files));
         var available = WheelCycle.Available(k => models[k].Items.Count > 0);
         if (available.Count == 0)
         {
@@ -194,11 +194,15 @@ internal sealed partial class WheelWindow
         Reveal(models[_kind], resetPage: true, announce: true);
         ArmBadgeTimer();
         SetCurrent(WheelKeyboardNavigator.Step(null, _slots, StepDirection.Clockwise));
-        ShowHint(KeyboardWheelHint.Opening(available.Count > 1, models[_kind].HasOptions));
+        ShowHint(L.T(KeyboardWheelHint.Opening(available.Count > 1, models[_kind].HasOptions)));
         Native.ForceForeground(Handle);
         Log.Write($"keyboard wheel opened: {files.Count} file(s), wheels {string.Join(",", available)}");
         return true;
     }
+
+    /// <summary>Without a drag there is nothing to carry into another app.</summary>
+    private static WheelModel WithoutCarry(WheelModel model) =>
+        model with { Items = model.Items.Where(i => i.Id != WheelBuilder.CarryCategoryId).ToList() };
 
     /// <summary>After files were dropped on More or Back, the wheel stays open for a click or the keys to finish with.</summary>
     private void HoldOpenAfterDrop()
@@ -219,16 +223,17 @@ internal sealed partial class WheelWindow
         StartKeyboard();
         ArmBadgeTimer();
         Native.ForceForeground(Handle);
-        ShowHint("Click to run · Esc closes");
+        ShowHint(L.T("Click to run · Esc closes"));
     }
 
     private void SwitchWheel(WheelKind kind)
     {
         if (_phase != Phase.Keyboard || _models is null || !_models.TryGetValue(kind, out var model) || model.Items.Count == 0) return;
         _kind = kind;
+        _parents.Clear();
         Reveal(model, resetPage: true, announce: true);
         SetCurrent(WheelKeyboardNavigator.Step(null, _slots, StepDirection.Clockwise));
-        if (model.HasOptions) ShowHint(KeyboardWheelHint.Options);
+        if (model.HasOptions) ShowHint(L.T(KeyboardWheelHint.Options));
     }
 
     /// <summary>Clicking anywhere outside the wheel closes it, even when activation never reached us.</summary>

@@ -25,7 +25,7 @@ public sealed class WheelService : IWheelService
         _shelves = shelves;
         _toasts = toasts;
         _preferences = preferences;
-        _builder = new WheelBuilder(shelves, toasts, catalog);
+        _builder = new WheelBuilder(shelves, toasts, catalog, preferences);
     }
 
     public event Action<WheelEvent>? Activity;
@@ -41,6 +41,7 @@ public sealed class WheelService : IWheelService
             BuildModel = _builder.Build,
             Unavailable = (model, near) => _builder.ToastEmpty(model, near),
             Chosen = OnChosen,
+            CarryEnded = OnCarryEnded,
             Opened = (model, files, keyboard) => RaiseActivity(new WheelEvent(model.Kind, null, files, keyboard, false)),
             DragSource = () => _shelves.DraggingShelf,
             TriggerSource = () => _matcher,
@@ -85,7 +86,7 @@ public sealed class WheelService : IWheelService
         try
         {
             // A shake only opens a wheel when none is open: shaking while choosing must not swap it.
-            if (_window is { IsIdle: true }) OnChord(WheelKind.Actions, pointer);
+            if (_window is { IsIdle: true }) OnChord(_preferences.GetWheelLayout() == WheelLayout.Single ? WheelKind.Convert : WheelKind.Actions, pointer);
         }
         catch (Exception ex) { Log.Error("OnShake", ex); }
     }
@@ -96,6 +97,18 @@ public sealed class WheelService : IWheelService
         var run = new WheelRun(files, at, options, source);
         // Entries run on the UI thread; they start their own long work asynchronously.
         _ = RunEntryAsync(entry, run);
+    }
+
+    /// <summary>A carried conversion ended: say what happened, unless it simply arrived.</summary>
+    private void OnCarryEnded(CarryJob job, CarryDrag.Outcome outcome, string? error)
+    {
+        var at = Native.CursorPos();
+        switch (outcome)
+        {
+            case CarryDrag.Outcome.Cancelled: job.Cancel.Cancel(); _toasts.Show("Cancelled", at); break;
+            case CarryDrag.Outcome.Failed: job.Cancel.Cancel(); _toasts.Show(error ?? "Something went wrong", at); break;
+            case CarryDrag.Outcome.NotTaken: _toasts.Show("This app didn't take the file", at); break;
+        }
     }
 
     private async Task RunEntryAsync(WheelEntry entry, WheelRun run)

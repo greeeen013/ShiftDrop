@@ -11,8 +11,8 @@ namespace OpenShelf.Automation;
 /// </summary>
 public static class ExplorerIntegration
 {
-    public const string VerbName = "OpenShelf";
-    public const string MenuText = "Open with OpenShelf";
+    public const string VerbName = "ShiftDrop";
+    public const string MenuText = "Open with ShiftDrop";
     /// <summary>The registry location of the per-user classes hive; tests pass a throwaway root instead.</summary>
     public const string DefaultClassesRoot = @"Software\Classes";
 

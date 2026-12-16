@@ -106,6 +106,17 @@ public class WheelPagingTests
 
 public class PageTurnDwellTests
 {
+    [Fact]
+    public void AWedgeThatAlsoRunsCanTakeLongerToOpen()
+    {
+        var dwell = new PageTurnDwell();
+        var slow = TimeSpan.FromMilliseconds(650);
+        Assert.False(dwell.Update(true, TimeSpan.Zero, slow));
+        Assert.False(dwell.Update(true, TimeSpan.FromMilliseconds(500), slow));
+        Assert.True(dwell.Update(true, TimeSpan.FromMilliseconds(650), slow));
+        Assert.False(dwell.Update(true, TimeSpan.FromMilliseconds(2000), slow));
+    }
+
     private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
 
     [Fact]

@@ -322,7 +322,7 @@ public class ArchiveTests
         using var temp = new TempFolder();
         var error = await Assert.ThrowsAsync<ConversionException>(() =>
             Converter.Default.ConvertAsync(new ConversionRequest(temp.File("broken.zip", "not a zip at all"), Extract)));
-        Assert.Equal("“broken.zip” is damaged or isn’t an archive OpenShelf can open.", error.Message);
+        Assert.Equal("“broken.zip” is damaged or isn’t an archive ShiftDrop can open.", error.Message);
     }
 
     [Fact]

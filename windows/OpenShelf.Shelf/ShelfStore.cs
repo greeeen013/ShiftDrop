@@ -181,7 +181,7 @@ internal static class ShelfStore
     };
 
     public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenShelf", "shelves.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ShiftDrop", "shelves.json");
 
     public static void Save(string path, IEnumerable<SavedShelf> shelves)
     {

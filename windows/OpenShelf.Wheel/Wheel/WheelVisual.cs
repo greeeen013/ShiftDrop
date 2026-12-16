@@ -165,9 +165,9 @@ internal sealed class WheelVisual
 
     private string SlotTitle(WheelSlot slot) => slot.Kind switch
     {
-        SlotKind.Item => _model.Items[slot.Item].Title,
-        SlotKind.More => $"More · {slot.TargetPage + 1}/{slot.PageCount}",
-        SlotKind.Back => $"Back · {slot.TargetPage + 1}/{slot.PageCount}",
+        SlotKind.Item => L.T(_model.Items[slot.Item].Title),
+        SlotKind.More => $"{L.T("More")} · {slot.TargetPage + 1}/{slot.PageCount}",
+        SlotKind.Back => $"{L.T("Back")} · {slot.TargetPage + 1}/{slot.PageCount}",
         _ => "",
     };
 
@@ -292,7 +292,7 @@ internal sealed class WheelVisual
     private void AddLabel(Canvas parent, WheelGeometry geo, double angle, Point c, WheelSlot slot, Brush foreground)
     {
         WheelEntry? item = slot.Kind == SlotKind.Item ? _model.Items[slot.Item] : null;
-        var titleText = slot.Kind switch { SlotKind.More => "More", SlotKind.Back => "Back", _ => item!.Title };
+        var titleText = slot.Kind switch { SlotKind.More => L.T("More"), SlotKind.Back => L.T("Back"), _ => L.T(item!.Title) };
         var glyph = slot.Kind switch { SlotKind.More => "ellipsis", SlotKind.Back => "undo-2", _ => item!.Glyph };
         var title = titleText.ToUpperInvariant();
         var width = geo.LabelWidth(LabelRadius);

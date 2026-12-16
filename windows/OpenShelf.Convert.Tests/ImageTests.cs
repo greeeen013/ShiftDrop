@@ -177,14 +177,14 @@ public class ImageTests
         var source = MakeImage(temp, "Camera.jpg", tweak: image =>
         {
             var exif = new ExifProfile();
-            exif.SetValue(ExifTag.Make, "OpenShelf Cam");
+            exif.SetValue(ExifTag.Make, "ShiftDrop Cam");
             image.SetProfile(exif);
             image.SetProfile(ColorProfiles.SRGB);
         });
         using (var check = new MagickImage(source)) Assert.NotNull(check.GetExifProfile());
 
         using var kept = new MagickImage(await Convert(source, Jpg));
-        Assert.Equal("OpenShelf Cam", kept.GetExifProfile()!.GetValue(ExifTag.Make)!.Value);
+        Assert.Equal("ShiftDrop Cam", kept.GetExifProfile()!.GetValue(ExifTag.Make)!.Value);
         Assert.NotNull(kept.GetColorProfile());
 
         using var stripped = new MagickImage(await Convert(source, Jpg, new ConversionOptions { KeepMetadata = false }));

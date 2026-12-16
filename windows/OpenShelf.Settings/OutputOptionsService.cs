@@ -116,7 +116,7 @@ internal sealed class OptionsWindow : Window
         }
         if (options.AudioBitRate)
         {
-            var d = new Dropdown<int?>([("Automatic", (int?)null), .. AudioOutput.Choices.Select(k => ($"{k} kb/s", (int?)k))],
+            var d = new Dropdown<int?>([("Automatic", (int?)null), .. AudioOutput.Choices.Select(k => ($"{k} kbps", (int?)k))],
                 v => Edit(o => o with { Audio = new AudioOutput { Kbps = v } }), "Audio bitrate") { Selected = initial.Audio.Kbps };
             rows.Add(new SettingRow(options.Video ? "Audio" : "Bitrate", null, d));
         }

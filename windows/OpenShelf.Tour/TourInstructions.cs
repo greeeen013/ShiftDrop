@@ -151,9 +151,9 @@ public static class TourInstructions
     };
 
     /// <summary>"Welcome to OpenShelf", or the title for people who saw an earlier welcome guide.</summary>
-    public static string WelcomeTitle(bool returning) => returning ? "New: Learn OpenShelf Hands-On" : "Welcome to OpenShelf";
+    public static string WelcomeTitle(bool returning) => returning ? "New: Learn ShiftDrop Hands-On" : "Welcome to ShiftDrop";
 
     public static string FinishSummary(int done, int total) => done == total
-        ? "You’ve tried everything. OpenShelf lives in the notification area; drag any file and tap a key whenever you need it."
+        ? "You’ve tried everything. ShiftDrop lives in the notification area; drag any file and tap a key whenever you need it."
         : $"You’ve tried {done} of {total}. The rest are waiting below, and the tour is in the tray menu whenever you want it.";
 }

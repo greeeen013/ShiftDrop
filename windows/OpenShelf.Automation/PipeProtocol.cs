@@ -23,7 +23,7 @@ public sealed record CommandRequest(AutomationCommand Command) : PipeRequest;
 /// </summary>
 public static class PipeProtocol
 {
-    public const string PipeName = "OpenShelf.Activate";
+    public const string PipeName = "ShiftDrop.Activate";
     public const byte ShowSettingsByte = 1;
     public const byte CommandByte = 2;
     public const int MaxJsonBytes = 4 * 1024 * 1024;

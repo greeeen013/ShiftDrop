@@ -35,8 +35,11 @@ public static class AppHost
 
     public static void Start(Application app)
     {
+        UserData.BringAlong();
         _store = new PreferencesStore();
         Preferences = _store;
+        L.Language = _store.GetLanguage();
+        StartWithWindowsByDefault(_store);
 
         var toasts = new ToastService();
         var shelves = new ShelfService(_store, toasts);
@@ -102,7 +105,11 @@ public static class AppHost
         settings.ExplorerEntryEnabled = () => ExplorerIntegration.IsRegistered();
         settings.SetExplorerEntry = SetExplorerEntry;
         _updates = UpdateWiring.Create(_store, toasts, CursorPoint, beforeRestart: Stop);
-        Commands.CheckForUpdates = () => _ = _updates.CheckInteractivelyAsync();
+        Commands.CheckForUpdates = () =>
+        {
+            if (UpdatesConfigured) _ = _updates.CheckInteractivelyAsync();
+            else toasts.Show("Updates aren't set up for this version yet.", CursorPoint());
+        };
         Commands.Quit = app.Shutdown;
 
         // The first catalog call loads the image library and looks for external tools (about 0.7 s).
@@ -111,15 +118,28 @@ public static class AppHost
         {
             try { catalog.Convert([System.IO.Path.Combine(System.IO.Path.GetTempPath(), "warmup.png")]); }
             catch { /* warm-up only */ }
+            CarryConversion.CleanUp();
         });
 
         _tray = new TrayService(shelves, Commands);
         _tray.Start();
         wheels.Start();
-        _updates.Start();
+        if (UpdatesConfigured) _updates.Start();
         _watched.Start();
         SyncExplorerEntry();
         _tour.ShowOnFirstRunIfNeeded();
+    }
+
+    private static bool UpdatesConfigured => OpenShelf.Update.VelopackBackend.DefaultRepository.Length > 0;
+
+    /// <summary>The first run of a released copy turns "Open at login" on; after that the setting is the user's. Builds run from a
+    /// source folder are left out, so a test never leaves a start-up entry behind.</summary>
+    private static void StartWithWindowsByDefault(IPreferences preferences)
+    {
+        const string key = "login.defaultApplied";
+        if (preferences.GetJson(key) == "true" || typeof(AppHost).Assembly.GetName().Version is not { } version || version == new Version(0, 0, 0, 0)) return;
+        preferences.SetJson(key, "true");
+        preferences.OpenAtLogin = true;
     }
 
     /// <summary>A second launch asks the running copy to show Settings (SPEC §4).</summary>
@@ -161,9 +181,20 @@ public static class AppHost
                 var format = command.Format!.Value;
                 var entry = Catalog?.Convert(paths).Entries.FirstOrDefault(e => e.Id == "convert." + format.Id());
                 if (entry is null) { Toasts?.Show($"Can't convert these to {format.Title()}", pointer); break; }
-                _ = entry.Run(new WheelRun(paths, pointer, OptionsRequested: false, SourceShelf: null));
+                _ = RunLogged(entry, new WheelRun(paths, pointer, OptionsRequested: false, SourceShelf: null) { Unattended = true });
                 break;
             }
+        }
+    }
+
+    /// <summary>Nobody awaits a command, so a failure is shown and logged here instead of vanishing.</summary>
+    private static async Task RunLogged(WheelEntry entry, WheelRun run)
+    {
+        try { await entry.Run(run); }
+        catch (Exception exception)
+        {
+            App.Log(exception);
+            Toasts?.Show("Something went wrong", run.Pointer);
         }
     }
 
@@ -182,14 +213,14 @@ public static class AppHost
                 // Only the files this format applies to (SPEC 3.1).
                 var targets = files.Where(f => Catalog.Convert([f]).Entries.Any(e => e.Id == action)).ToList();
                 var entry = targets.Count == 0 ? null : Catalog.Convert(targets).Entries.FirstOrDefault(e => e.Id == action);
-                if (entry is not null) await entry.Run(new WheelRun(targets, pointer, false, null));
+                if (entry is not null) await entry.Run(new WheelRun(targets, pointer, false, null) { Unattended = true });
             }
             else if (action.StartsWith("tool.", StringComparison.Ordinal))
             {
                 foreach (var file in files)
                 {
                     var entry = Catalog.Tools([file]).Entries.FirstOrDefault(e => e.Id == action);
-                    if (entry is not null) await entry.Run(new WheelRun([file], pointer, false, null));
+                    if (entry is not null) await entry.Run(new WheelRun([file], pointer, false, null) { Unattended = true });
                 }
             }
         }

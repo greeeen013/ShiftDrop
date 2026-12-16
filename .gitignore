@@ -12,3 +12,6 @@ windows/**/obj/
 windows/.artifacts/
 windows/.vs/
 *.user
+
+# Local SDK
+/.dotnet/

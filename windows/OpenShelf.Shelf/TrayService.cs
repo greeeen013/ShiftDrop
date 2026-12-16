@@ -40,7 +40,7 @@ public sealed class TrayService : ITrayService
         try
         {
             _icon = DrawIcon();
-            _notify = new WF.NotifyIcon { Icon = _icon, Text = "OpenShelf", Visible = true };
+            _notify = new WF.NotifyIcon { Icon = _icon, Text = "ShiftDrop", Visible = true };
             _notify.MouseUp += (_, e) =>
             {
                 try

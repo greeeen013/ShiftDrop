@@ -10,18 +10,20 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>OpenShelf</AssemblyName>
+    <AssemblyName>ShiftDrop</AssemblyName>
     <RootNamespace>OpenShelf.App</RootNamespace>
     <ApplicationIcon>Assets\OpenShelf.ico</ApplicationIcon>
     <!-- A custom Main (Program.cs) runs Velopack's install/update hooks before WPF starts. -->
     <StartupObject>OpenShelf.App.Program</StartupObject>
     <!-- package.ps1 passes -p:Version=x.y.z; a plain build is a development build. -->
     <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
-    <Product>OpenShelf</Product>
-    <Company>OpenShelf</Company>
+    <Product>ShiftDrop</Product>
+    <Company>ShiftDrop</Company>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- ShiftDrop is built on OpenShelf; its MIT licence asks that this notice goes with every copy. -->
+    <None Include="..\..\LICENSE" Link="LICENSE-OpenShelf.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\OpenShelf.Ui\LICENSE-lucide.txt" Link="LICENSE-lucide.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

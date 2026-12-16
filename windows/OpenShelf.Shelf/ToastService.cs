@@ -39,7 +39,7 @@ public sealed class ToastService : IToastService
 
         public ToastWindow(string message)
         {
-            _message = message;
+            _message = L.T(message);
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;

@@ -15,7 +15,7 @@ internal static class Log
         {
             if (_path != null) return _path;
             var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenShelf", "logs");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShiftDrop", "logs");
             try { Directory.CreateDirectory(dir); } catch (Exception) { }
             return _path = Path.Combine(dir, "openshelf.log");
         }

@@ -38,7 +38,7 @@ internal sealed class SettingsWindow : Window
     public SettingsWindow(IPreferences preferences, AppCommands commands, Action<string> tabChanged, SettingsHooks? hooks = null)
     {
         _tabChanged = tabChanged;
-        Title = "OpenShelf Settings";
+        Title = L.T("ShiftDrop Settings");
         Width = ContentWidth + 16;
         Height = 520;
         ResizeMode = ResizeMode.CanMinimize;

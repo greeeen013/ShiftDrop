@@ -23,7 +23,7 @@ public class NetworkLinkTests(ITestOutputHelper output)
     public async Task EveryCurrentDownloadResolvesAndIsReachable()
     {
         using var client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = true }) { Timeout = TimeSpan.FromSeconds(60) };
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("OpenShelf-link-check", "1.0"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ShiftDrop-link-check", "1.0"));
         var http = new SourceHttp(client, TimeSpan.FromSeconds(45));
         var problems = new List<string>();
 

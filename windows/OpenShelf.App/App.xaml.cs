@@ -11,7 +11,7 @@ namespace OpenShelf.App;
 /// </summary>
 public partial class App : Application
 {
-    private const string InstanceName = "OpenShelf.SingleInstance";
+    private const string InstanceName = "ShiftDrop.SingleInstance";
     private Mutex? _mutex;
     private CancellationTokenSource? _pipeCancel;
 
@@ -64,7 +64,8 @@ public partial class App : Application
             var attempts = command is null ? 1 : 10;
             for (var i = 0; i < attempts; i++)
             {
-                if (PipeProtocol.SendAsync(command, 800, PipeProtocol.PipeName).GetAwaiter().GetResult()) return;
+                // Off the UI thread: waiting for it here would block the very thread its awaits come back to, and this copy would hang.
+                if (Task.Run(() => PipeProtocol.SendAsync(command, 800, PipeProtocol.PipeName)).GetAwaiter().GetResult()) return;
                 Thread.Sleep(300);
             }
         }
@@ -104,11 +105,11 @@ public partial class App : Application
         }, token);
     }
 
-    private static void Log(Exception exception)
+    internal static void Log(Exception exception)
     {
         try
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenShelf", "logs");
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShiftDrop", "logs");
             Directory.CreateDirectory(folder);
             File.AppendAllText(Path.Combine(folder, "openshelf.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [app] unhandled: {exception}{Environment.NewLine}");
         }

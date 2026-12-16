@@ -84,8 +84,11 @@ internal sealed class GeneralPane : Pane
 {
     public GeneralPane(IPreferences preferences, AppCommands commands, SettingsHooks hooks) : base(preferences, commands)
     {
-        var login = ToggleRow("Open at login", "Starts OpenShelf quietly when you sign in to Windows.",
+        var login = ToggleRow("Open at login", "Starts ShiftDrop quietly when you sign in to Windows.",
             () => preferences.OpenAtLogin, v => preferences.OpenAtLogin = v);
+
+        var language = Segment([("English", "en"), ("Čeština", "cs")], preferences.GetLanguage,
+            v => { preferences.SetLanguage(v); hooks.LanguageChanged?.Invoke(); }, "Language");
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         var startOver = Kit.Button("Start Over", (_, _) =>
@@ -100,8 +103,8 @@ internal sealed class GeneralPane : Pane
 
         var tour = new SettingRow("Guided tour", "Practice files for converting, the Tools wheel, PDFs, video, shelves and the keyboard shortcut. Pick up where you left off, or start over.", buttons);
 
-        var tip = Kit.Footnote("The OpenShelf icon may be tucked into the notification area's overflow (the ^ next to the clock). If you can't find it, opening OpenShelf again from the Start menu shows Settings.");
-        var explorer = ToggleRow("Show “Open with OpenShelf” in the Explorer right-click menu",
+        var tip = Kit.Footnote("The ShiftDrop icon may be tucked into the notification area's overflow (the ^ next to the clock). If you can't find it, opening ShiftDrop again from the Start menu shows Settings.");
+        var explorer = ToggleRow("Show “Open with ShiftDrop” in the Explorer right-click menu",
             "On Windows 11 it appears under “Show more options”.",
             () => hooks.ExplorerEntryEnabled?.Invoke() ?? false,
             v =>
@@ -114,7 +117,7 @@ internal sealed class GeneralPane : Pane
 
         var startup = Kit.Section("Startup", null, new Card(login, explorer));
         startup.Children.Add(tip);
-        Stack(startup, Kit.Section("Learn OpenShelf", null, new Card(tour)));
+        Stack(Kit.Section("Language", null, new Card(new SettingRow("Language", "Language of the wheel, messages and settings.", language))), startup, Kit.Section("Learn ShiftDrop", null, new Card(tour)));
     }
 }
 
@@ -122,8 +125,6 @@ internal sealed class GeneralPane : Pane
 
 internal sealed class WheelsPane : Pane
 {
-    private const string ContextMenuKey = "explorer.contextMenu";
-
     private static readonly (WheelKind Kind, string Title)[] Wheels =
     [
         (WheelKind.Convert, "Convert wheel"),
@@ -142,12 +143,17 @@ internal sealed class WheelsPane : Pane
         var triggers = Kit.Section("Trigger keys",
             "Tap while dragging a file. A tap is enough: the wheel stays open until you drop.", new Card([.. rows]));
 
-        var shake = ToggleRow("Shake the pointer mid-drag to open the Actions wheel", null,
+        var layout = Segment([("One wheel", WheelLayout.Single), ("Separate wheels", WheelLayout.Separate)],
+            preferences.GetWheelLayout, preferences.SetWheelLayout, "Wheel layout");
+        var layoutRow = new SettingRow("Wheel layout",
+            "One wheel opens with the Convert keys and has everything in categories. The other keys still jump straight to Tools and Actions.", layout);
+        var bitrates = ToggleRow("Offer MP3 bitrates in the wheel",
+            "Rest on MP3 to choose 320, 256, 192 or 128 kbps. Dropping on MP3 right away uses the setting in Output.",
+            preferences.GetBitrateInWheel, preferences.SetBitrateInWheel);
+
+        var shake = ToggleRow("Shake the pointer mid-drag to open the wheel", null,
             () => preferences.ShakeToOpen, v => preferences.ShakeToOpen = v);
-        var menu = ToggleRow("Show “Open OpenShelf wheel” in the Explorer right-click menu", null,
-            () => preferences.GetJson(ContextMenuKey) != "false",
-            v => preferences.SetJson(ContextMenuKey, v ? "true" : "false"));
-        Stack(triggers, Kit.Section("Without the keyboard", null, new Card(shake, menu)));
+        Stack(Kit.Section("Layout", null, new Card(layoutRow, bitrates)), triggers, Kit.Section("Without the keyboard", null, new Card(shake)));
     }
 
     private readonly List<Action> _notes = [];
@@ -351,7 +357,7 @@ internal sealed class ShelvesPane : Pane
     {
         var behavior = new Card(
             ToggleRow("Remove files from a shelf after dragging them out", null, () => preferences.RemoveAfterDragOut, v => preferences.RemoveAfterDragOut = v),
-            ToggleRow("Restore shelves when OpenShelf opens", null, () => preferences.RestoreShelves, v => preferences.RestoreShelves = v),
+            ToggleRow("Restore shelves when ShiftDrop opens", null, () => preferences.RestoreShelves, v => preferences.RestoreShelves = v),
             ToggleRow("Hide docked shelves to the screen edge", null, () => preferences.HideDockedShelves, v => preferences.HideDockedShelves = v),
             ToggleRow("Add conversion and tool results back to the shelf",
                 "When a file on a shelf is converted or edited, the result joins that shelf too. Files dragged in from elsewhere aren't affected.",
@@ -398,7 +404,7 @@ internal sealed class ShelvesPane : Pane
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Choose folders whose new files OpenShelf puts on a shelf",
+            Title = "Choose folders whose new files ShiftDrop puts on a shelf",
             Multiselect = true,
         };
         if (dialog.ShowDialog(Window.GetWindow(Content)) != true) return;
@@ -488,7 +494,7 @@ internal sealed class OutputPane : Pane
             bitrateRow.Visibility = v.Quality == VideoQuality.Custom ? Visibility.Visible : Visibility.Collapsed;
         });
 
-        var audio = Drop([("Automatic", (int?)null), .. AudioOutput.Choices.Select(k => ($"{k} kb/s", (int?)k))],
+        var audio = Drop([("Automatic", (int?)null), .. AudioOutput.Choices.Select(k => ($"{k} kbps", (int?)k))],
             () => Current().Audio.Kbps, v => Edit(o => o with { Audio = new AudioOutput { Kbps = v } }), "Audio bitrate");
 
         var imageQuality = Drop([("Automatic", (double?)null), .. ImageOutput.QualityChoices.Select(q => ($"{(int)Math.Round(q * 100)}%", (double?)q))],
@@ -523,8 +529,31 @@ internal sealed class OutputPane : Pane
         footer.Children.Add(hint);
         footer.Children.Add(reset);
 
+        var where = Segment([("Ask", SaveLocation.Ask), ("Next to the original", SaveLocation.BesideOriginal), ("One folder", SaveLocation.Folder)],
+            preferences.GetSaveLocation, v => { preferences.SetSaveLocation(v); Sync(); }, "Save converted files");
+        var folderPath = Kit.Text("", 12, "Text3");
+        folderPath.MaxWidth = 330;
+        folderPath.TextTrimming = TextTrimming.CharacterEllipsis;
+        folderPath.VerticalAlignment = VerticalAlignment.Center;
+        var choose = Kit.Button("Choose…", (_, _) =>
+        {
+            var dialog = new OpenFolderDialog { Title = L.T("Choose a folder for converted files") };
+            if (dialog.ShowDialog(Window.GetWindow(Content)) != true) return;
+            preferences.SetSaveFolder(dialog.FolderName);
+            Sync();
+        });
+        choose.Margin = new Thickness(12, 0, 0, 0);
+        var folderRow = new SettingRow("Folder", null, new StackPanel { Orientation = Orientation.Horizontal, Children = { folderPath, choose } });
+        OnSync(() =>
+        {
+            folderPath.Text = preferences.GetSaveFolder();
+            folderPath.ToolTip = folderPath.Text;
+            folderRow.Visibility = preferences.GetSaveLocation() == SaveLocation.Folder ? Visibility.Visible : Visibility.Collapsed;
+        });
+
         Stack(
-            Kit.Section("Video", "Automatic converts as OpenShelf always has. The codec is for MP4, MOV and MKV; HDR videos stay HEVC to keep their colours.", video),
+            Kit.Section("Saving", "The original always stays. Tools such as Crop save next to the original.", new Card(new SettingRow("Save converted files", null, where), folderRow)),
+            Kit.Section("Video", "Automatic converts as ShiftDrop always has. The codec is for MP4, MOV and MKV; HDR videos stay HEVC to keep their colours.", video),
             Kit.Section("Audio", "Applies to MP3, M4A, OGG, Opus and WMA, and the sound in videos.", new Card(new SettingRow("Bitrate", null, audio))),
             Kit.Section("Images", "Quality applies to JPEG, HEIC, AVIF and WebP.", new Card(new SettingRow("Quality", null, imageQuality), metadata, cutouts)),
             Kit.Section("GIFs from videos", null, new Card(new SettingRow("Width", null, gifWidth), new SettingRow("Frame rate", null, gifRate))),
@@ -565,7 +594,7 @@ internal sealed class ToolsPane : Pane
     public ToolsPane(IPreferences preferences, AppCommands commands) : base(preferences, commands)
     {
         Stack(Kit.Section("Extra formats",
-            "Free software, downloaded only when you click Install, and checked before it's installed. OpenShelf also uses copies you already have.", _card));
+            "Free software, downloaded only when you click Install, and checked before it's installed. ShiftDrop also uses copies you already have.", _card));
         Render();
     }
 
@@ -719,11 +748,11 @@ internal sealed class UpdatesPane : Pane
 {
     public UpdatesPane(IPreferences preferences, AppCommands commands) : base(preferences, commands)
     {
-        var auto = ToggleRow("Check for updates automatically", "OpenShelf looks for a new version now and then and tells you when one is ready.",
+        var auto = ToggleRow("Check for updates automatically", "ShiftDrop looks for a new version now and then and tells you when one is ready.",
             () => preferences.AutomaticUpdates, v => preferences.AutomaticUpdates = v);
         var check = Kit.Button("Check for Updates", (_, _) => commands.CheckForUpdates(), "Btn", "Check for Updates");
-        var version = new SettingRow("OpenShelf " + VersionText(), "You're using this version.", check);
-        Stack(Kit.Section("Updates", null, new Card(auto, version)));
+        var version = new SettingRow("ShiftDrop " + VersionText(), "You're using this version.", check);
+        Stack(Kit.Section("Updates", null, new Card(auto, version)), Kit.Footnote("ShiftDrop is built on OpenShelf, free software under the MIT licence."));
     }
 
     internal static string VersionText()

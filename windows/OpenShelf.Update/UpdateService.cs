@@ -14,7 +14,7 @@ public sealed record UpdateCheckResult(UpdateCheckStatus Status, string? Version
     public static UpdateCheckResult UpToDate { get; } = new(UpdateCheckStatus.UpToDate);
 
     public static UpdateCheckResult NotInstalled { get; } =
-        new(UpdateCheckStatus.NotInstalled, Message: "This copy of OpenShelf was not installed with the installer, so it cannot update itself.");
+        new(UpdateCheckStatus.NotInstalled, Message: "This copy of ShiftDrop was not installed with the installer, so it cannot update itself.");
 }
 
 /// <summary>Everything the service needs to say or ask. All optional; unset ones do nothing (or answer no).</summary>
@@ -135,7 +135,7 @@ public sealed class UpdateService : IDisposable
             switch (result.Status)
             {
                 case UpdateCheckStatus.UpToDate:
-                    Prompts.Notify?.Invoke($"OpenShelf is up to date ({CurrentVersion})");
+                    Prompts.Notify?.Invoke($"ShiftDrop is up to date ({CurrentVersion})");
                     break;
                 case UpdateCheckStatus.NotInstalled:
                     Prompts.Notify?.Invoke("Updates only work in the installed app; this copy runs from a folder");

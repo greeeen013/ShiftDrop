@@ -29,7 +29,7 @@ public class ExternalToolsTests
     [Fact]
     public void OwnCopyBeatsPathBeatsUsualPlaces()
     {
-        var own = @"C:\Users\me\AppData\Local\OpenShelf\tools\ffmpeg\ffmpeg.exe";
+        var own = @"C:\Users\me\AppData\Local\ShiftDrop\tools\ffmpeg\ffmpeg.exe";
         var onPath = @"C:\Tools\bin\ffmpeg.exe";
         var scoop = @"C:\Users\me\scoop\shims\ffmpeg.exe";
         Assert.Equal(own, ExternalTools.Detect(Locations([own, onPath, scoop])).Ffmpeg);
@@ -68,7 +68,7 @@ public class ExternalToolsTests
         var env = new Dictionary<string, string> { ["LOCALAPPDATA"] = @"C:\L", ["PATH"] = @"C:\Tools", ["OPENSHELF_IGNORED_TOOLS"] = "ffmpeg, pandoc" };
         var onPath = @"C:\Tools\ffmpeg.exe";
         Assert.Null(ExternalTools.Detect(Locations([onPath], env)).Ffmpeg);
-        var own = @"C:\L\OpenShelf\tools\ffmpeg\bin\ffmpeg.exe";
+        var own = @"C:\L\ShiftDrop\tools\ffmpeg\bin\ffmpeg.exe";
         Assert.Equal(own, ExternalTools.Detect(Locations([onPath, own], env)).Ffmpeg);
     }
 
@@ -229,9 +229,9 @@ public class FailureMessageTests
     public void ArchivesExplainPasswordsAndDamage()
     {
         var zip = Folder + @"\Secret.zip";
-        Assert.Equal("“Secret.zip” is password-protected; OpenShelf can’t open encrypted archives.",
+        Assert.Equal("“Secret.zip” is password-protected; ShiftDrop can’t open encrypted archives.",
             FailureMessage.Message("No password was provided", zip, FileKind.Archive));
-        Assert.Equal("“Secret.zip” is damaged or isn’t an archive OpenShelf can open.",
+        Assert.Equal("“Secret.zip” is damaged or isn’t an archive ShiftDrop can open.",
             FailureMessage.Message("End of Central Directory record could not be found.", zip, FileKind.Archive));
     }
 
@@ -239,7 +239,7 @@ public class FailureMessageTests
     public void DamagedMediaIsExplained()
     {
         var clip = Folder + @"\Clip.mp4";
-        Assert.Equal("“Clip.mp4” is damaged or in a format OpenShelf can’t read.", FailureMessage.Message("clip.mp4: Invalid data found when processing input", clip, FileKind.Video));
+        Assert.Equal("“Clip.mp4” is damaged or in a format ShiftDrop can’t read.", FailureMessage.Message("clip.mp4: Invalid data found when processing input", clip, FileKind.Video));
         Assert.Null(FailureMessage.Message("something unexpected", clip, FileKind.Video));
     }
 

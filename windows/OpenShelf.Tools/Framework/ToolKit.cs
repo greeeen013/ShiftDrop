@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using OpenShelf.Core;
 using OpenShelf.Ui;
 
 namespace OpenShelf.Tools;
@@ -22,11 +23,11 @@ public static class ToolKit
     public static Style Style(string key) => (Style)Dictionary[key];
     public static Color Color(string key) => ((SolidColorBrush)Dictionary[key]).Color;
 
-    public static void Name(DependencyObject element, string name) => AutomationProperties.SetName(element, name);
+    public static void Name(DependencyObject element, string name) => AutomationProperties.SetName(element, L.T(name));
 
     public static TextBlock Text(string text, double size = 13, string brush = "Text", FontWeight? weight = null, bool wrap = false) => new()
     {
-        Text = text,
+        Text = L.T(text),
         FontSize = size,
         Foreground = Brush(brush),
         FontWeight = weight ?? FontWeights.Normal,
@@ -62,7 +63,7 @@ public static class ToolKit
 
     public static Button Button(string text, RoutedEventHandler click, string style = "Btn")
     {
-        var button = new Button { Content = text, Style = Style(style) };
+        var button = new Button { Content = L.T(text), Style = Style(style) };
         button.Click += click;
         Name(button, text);
         return button;
@@ -74,7 +75,7 @@ public static class ToolKit
     /// <summary>A small button showing a Lucide icon. Change it later with <see cref="SetIcon"/>.</summary>
     public static Button IconButton(string icon, string tip, RoutedEventHandler click, double size = 28)
     {
-        var button = new Button { Content = new IconView(icon, IconSizeFor(size)), Style = Style("IconBtn"), ToolTip = tip, Width = size, Height = size };
+        var button = new Button { Content = new IconView(icon, IconSizeFor(size)), Style = Style("IconBtn"), ToolTip = L.T(tip), Width = size, Height = size };
         button.Click += click;
         Name(button, tip);
         return button;

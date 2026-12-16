@@ -18,6 +18,17 @@ public sealed class SettingsWindowService : ISettingsWindow
     {
         _preferences = preferences;
         _commands = commands;
+        _hooks.LanguageChanged = OnLanguageChanged;
+    }
+
+    /// <summary>Every control was built with the old language's text, so the window is built again in the same place.</summary>
+    private void OnLanguageChanged()
+    {
+        L.Language = _preferences.GetLanguage();
+        if (_window is not { } old) return;
+        var tab = old.CurrentTab;
+        // Let the click that got us here finish first.
+        old.Dispatcher.BeginInvoke(() => { old.Close(); ShowCore(tab); });
     }
 
     /// <summary>The tool installer behind the Extra Formats tab; rows show "Coming soon" while this is null.</summary>
@@ -83,4 +94,5 @@ internal sealed class SettingsHooks
 {
     public Func<bool>? ExplorerEntryEnabled { get; set; }
     public Action<bool>? SetExplorerEntry { get; set; }
+    public Action? LanguageChanged { get; set; }
 }

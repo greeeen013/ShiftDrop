@@ -230,7 +230,7 @@ internal sealed class Harness
             TopMost = true,
             ShowInTaskbar = false,
             BackColor = Color.SteelBlue,
-            Text = "OpenShelf drag harness",
+            Text = "ShiftDrop drag harness",
         };
         form.AutoScaleMode = AutoScaleMode.None;
         form.Bounds = new Rectangle(_o.WindowX, _o.WindowY, 220, 160);

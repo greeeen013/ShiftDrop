@@ -111,6 +111,6 @@ public static class PptxWriter
         var line = $"<a:ln w=\"6350\">{fill}</a:ln>";
         const string effect = "<a:effectStyle><a:effectLst/></a:effectStyle>";
         string Triple(string item) => string.Concat(Enumerable.Repeat(item, 3));
-        return Xml($"<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"OpenShelf\"><a:themeElements><a:clrScheme name=\"OpenShelf\">{colours}</a:clrScheme><a:fontScheme name=\"OpenShelf\"><a:majorFont>{font}</a:majorFont><a:minorFont>{font}</a:minorFont></a:fontScheme><a:fmtScheme name=\"OpenShelf\"><a:fillStyleLst>{Triple(fill)}</a:fillStyleLst><a:lnStyleLst>{Triple(line)}</a:lnStyleLst><a:effectStyleLst>{Triple(effect)}</a:effectStyleLst><a:bgFillStyleLst>{Triple(fill)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>");
+        return Xml($"<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"ShiftDrop\"><a:themeElements><a:clrScheme name=\"ShiftDrop\">{colours}</a:clrScheme><a:fontScheme name=\"ShiftDrop\"><a:majorFont>{font}</a:majorFont><a:minorFont>{font}</a:minorFont></a:fontScheme><a:fmtScheme name=\"ShiftDrop\"><a:fillStyleLst>{Triple(fill)}</a:fillStyleLst><a:lnStyleLst>{Triple(line)}</a:lnStyleLst><a:effectStyleLst>{Triple(effect)}</a:effectStyleLst><a:bgFillStyleLst>{Triple(fill)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>");
     }
 }

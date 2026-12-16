@@ -137,7 +137,7 @@ public sealed class ToolLocations
 
         return new ToolLocations
         {
-            OwnToolsRoot = Under(localAppData, "OpenShelf", "tools"),
+            OwnToolsRoot = Under(localAppData, "ShiftDrop", "tools"),
             PathDirectories = Var("PATH").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(p => p.Trim('"')).ToList(),
             CommandDirectories = Existing(
                 Under(scoop, "shims"),
@@ -167,7 +167,7 @@ public sealed class ToolLocations
                 Under(programFiles, "MiKTeX", "miktex", "bin", "x64"),
                 Under(localAppData, "Programs", "MiKTeX", "miktex", "bin", "x64"),
                 @"C:\texlive\2025\bin\windows", @"C:\texlive\2024\bin\windows"),
-            ModelsDirectory = localAppData.Length == 0 ? null : Under(localAppData, "OpenShelf", "models"),
+            ModelsDirectory = localAppData.Length == 0 ? null : Under(localAppData, "ShiftDrop", "models"),
             IgnoredTools = ignored,
             OfficeInstalled = officeInstalled ?? (_ => false),
             FileExists = fileExists ?? File.Exists,

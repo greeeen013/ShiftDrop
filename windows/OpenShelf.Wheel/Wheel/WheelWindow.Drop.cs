@@ -111,9 +111,9 @@ internal sealed partial class WheelWindow
         {
             var slot = _slots[i];
             if (slot.Kind == SlotKind.Item)
-                _shell.Describe(e.Data, ShellDragHelper.ImageCopy, _model.Kind == WheelKind.Convert ? "Convert to %1" : "%1", _model.Items[slot.Item].Title);
+                _shell.Describe(e.Data, ShellDragHelper.ImageCopy, _model.Items[slot.Item].Id.StartsWith("convert.", StringComparison.Ordinal) ? L.T("Convert to %1") : "%1", L.T(_model.Items[slot.Item].Title));
             else
-                _shell.Describe(e.Data, ShellDragHelper.ImageCopy, "%1", slot.PageLabel ?? "");
+                _shell.Describe(e.Data, ShellDragHelper.ImageCopy, "%1", L.T(slot.PageLabel ?? ""));
         }
         else _shell.Describe(e.Data, ShellDragHelper.ImageNone, "", "");
     }
@@ -143,11 +143,11 @@ internal sealed partial class WheelWindow
                 e.Effects = Answer(e);
                 _helperIn = false;
                 _shell.Drop(e.Data, (int)e.Effects);
-                if (slot.IsPageTurn)
+                if (OnlyOpens(i))
                 {
-                    // Turn the page and keep the wheel open for a click or the keys to finish with.
-                    Log.Write("dropped on a page turn");
-                    TurnPage(i);
+                    // Open what the wedge leads to and keep the wheel there for a click or the keys to finish with.
+                    Log.Write("dropped on a wedge that opens another page");
+                    OpenSlot(i);
                     HoldOpenAfterDrop();
                     keepOpen = true;
                     return;
@@ -206,7 +206,7 @@ internal sealed partial class WheelWindow
         if (index is not { } i || _slots[i].IsEmpty) return;
         e.Handled = true;
         SetCurrent(i);
-        if (_slots[i].IsPageTurn) TurnPage(i);
+        if (OnlyOpens(i)) OpenSlot(i);
         else RunSlot(i, Native.IsDown(Native.VK_MENU));
     }
 }

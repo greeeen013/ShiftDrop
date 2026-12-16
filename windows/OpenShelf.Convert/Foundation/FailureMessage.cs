@@ -42,13 +42,13 @@ public static class FailureMessage
         if (kind == FileKind.Archive)
         {
             if (Mentions("password", "encryption key", "passphrase", "encrypted"))
-                return $"“{name}” is password-protected; OpenShelf can’t open encrypted archives.";
+                return $"“{name}” is password-protected; ShiftDrop can’t open encrypted archives.";
             if (Mentions("pkzip signature", "unrecognized archive format", "not in gzip format", "damaged", "truncated",
                     "central directory", "unexpected end", "invalid", "error reading", "corrupt", "magic number", "not a valid", "unrecognized or corrupt"))
-                return $"“{name}” is damaged or isn’t an archive OpenShelf can open.";
+                return $"“{name}” is damaged or isn’t an archive ShiftDrop can open.";
         }
         if (Mentions("invalid data found", "moov atom not found", "could not find codec", "end of file", "unknown format"))
-            return $"“{name}” is damaged or in a format OpenShelf can’t read.";
+            return $"“{name}” is damaged or in a format ShiftDrop can’t read.";
         return null;
     }
 

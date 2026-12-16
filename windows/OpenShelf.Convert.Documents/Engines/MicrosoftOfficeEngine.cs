@@ -175,7 +175,7 @@ public sealed class OfficeAutomation : IOfficeAutomation
                 {
                     done.TrySetException(e);
                 }
-            }) { IsBackground = true, Name = $"OpenShelf {app}" };
+            }) { IsBackground = true, Name = $"ShiftDrop {app}" };
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
 
@@ -355,7 +355,7 @@ internal static class OfficeLog
     {
         try
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenShelf", "logs");
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShiftDrop", "logs");
             Directory.CreateDirectory(folder);
             lock (Lock) File.AppendAllText(Path.Combine(folder, "openshelf.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [office] {message}{Environment.NewLine}");
         }

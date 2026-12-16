@@ -67,11 +67,11 @@ public sealed class PageTurnDwell
     public bool IsPending => _enteredAt is not null && !_hasTurned;
 
     /// <summary>True when the page should turn now.</summary>
-    public bool Update(bool isOnPageTurn, TimeSpan now)
+    public bool Update(bool isOnPageTurn, TimeSpan now, TimeSpan? delay = null)
     {
         if (!isOnPageTurn) { _enteredAt = null; _hasTurned = false; return false; }
         if (_enteredAt is not { } entered) { _enteredAt = now; return false; }
-        if (_hasTurned || now - entered < Delay) return false;
+        if (_hasTurned || now - entered < (delay ?? Delay)) return false;
         _hasTurned = true;
         return true;
     }

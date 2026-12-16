@@ -8,9 +8,37 @@ using OpenShelf.Core;
 namespace OpenShelf.Wheel;
 
 /// <summary>Builds each wheel's entries: Convert and Tools come from the catalog, Actions are built in (SPEC §2.2).</summary>
-internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, IWheelCatalog catalog)
+internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, IWheelCatalog catalog, IPreferences? preferences = null)
 {
-    public WheelModel Build(WheelKind kind, IReadOnlyList<string> files)
+    public const string CarryCategoryId = "category.carry";
+
+    /// <summary>The wheel a trigger opens: with the single layout, Convert's keys open the categories.</summary>
+    public WheelModel Build(WheelKind kind, IReadOnlyList<string> files) =>
+        kind == WheelKind.Convert && preferences?.GetWheelLayout() == WheelLayout.Single ? BuildCategories(files) : BuildOne(kind, files);
+
+    private WheelModel BuildCategories(IReadOnlyList<string> files)
+    {
+        static Task Nothing(WheelRun _) => Task.CompletedTask;
+        var items = new List<WheelEntry>();
+        void Add(string id, string title, string icon, WheelKind kind, IReadOnlyList<WheelEntry> entries, string? name = null)
+        {
+            if (entries.Count == 0) return;
+            items.Add(new WheelEntry(id, title, Nothing, icon)
+            {
+                IsCategory = true,
+                Submenu = () => new WheelContent(entries) { Kind = kind, Title = name ?? title },
+            });
+        }
+
+        Add("category.convert", "Convert", "refresh-cw", WheelKind.Convert, BuildOne(WheelKind.Convert, files).Items);
+        try { Add(CarryCategoryId, "Drop into app", "external-link", WheelKind.Convert, catalog.Carry(files).Entries, "Rest on a format, then drop it in any app"); }
+        catch (Exception ex) { Log.Error("catalog carry", ex); }
+        Add("category.tools", "Tools", "sliders-horizontal", WheelKind.Tools, BuildOne(WheelKind.Tools, files).Items);
+        Add("category.actions", "Actions", "mouse-pointer-click", WheelKind.Actions, BuildActions());
+        return new WheelModel(WheelKind.Convert, items) { Title = "Choose" };
+    }
+
+    private WheelModel BuildOne(WheelKind kind, IReadOnlyList<string> files)
     {
         switch (kind)
         {
