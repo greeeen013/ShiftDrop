@@ -32,7 +32,13 @@ jobs:
         run: dotnet build windows/OpenShelf.sln -c Release --artifacts-path windows/.artifacts/ci
 
       - name: Test
-        run: dotnet test windows/OpenShelf.sln -c Release --no-build --artifacts-path windows/.artifacts/ci --logger "trx;LogFileName=results.trx" --results-directory windows/.artifacts/ci-results
+        run: dotnet test windows/OpenShelf.sln -c Release --no-build --artifacts-path windows/.artifacts/ci --logger "trx;LogFilePrefix=results" --results-directory windows/.artifacts/ci-results
+
+      - name: Name the failed tests
+        # Shown on the run's page, so nobody has to download the results to see what broke.
+        if: failure()
+        shell: pwsh
+        run: ./windows/scripts/failed-tests.ps1 windows/.artifacts/ci-results
 
       - name: Keep the test results
         if: always()

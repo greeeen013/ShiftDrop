@@ -42,6 +42,9 @@ public sealed class TourService : IDisposable
     /// <summary>Where to put the window instead of centring it (screenshots).</summary>
     internal Point? FixedPosition { get; set; }
 
+    /// <summary>Opens the window off screen, without taking the keyboard or a place on the taskbar (tests).</summary>
+    internal bool OutOfSight { get; set; }
+
     internal TourProgress Progress => _progress;
 
     /// <summary>The open window, for the demo.</summary>
@@ -90,6 +93,12 @@ public sealed class TourService : IDisposable
             _progress.Show(TourStep.Welcome);
             _progress.IsActive = true;
             _session.Start();
+            if (OutOfSight)
+            {
+                _window.FixedPosition = new Point(-32000, -32000);
+                _window.ShowActivated = false;
+                _window.ShowInTaskbar = false;
+            }
             _window.Show();
         }
         else
@@ -102,7 +111,7 @@ public sealed class TourService : IDisposable
         // Bring it to the front even when Windows won't let a background app take focus.
         _window.Topmost = true;
         _window.Topmost = false;
-        _window.Activate();
+        if (!OutOfSight) _window.Activate();
     }
 
     private void OnWheelActivity(WheelEvent e)

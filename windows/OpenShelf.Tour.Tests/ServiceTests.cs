@@ -10,7 +10,7 @@ public class ServiceTests : IDisposable
     public void Dispose() { try { Directory.Delete(_folder, true); } catch (IOException) { } }
 
     private TourService Make(FakePreferences prefs, FakeWheels wheels) =>
-        new(prefs, wheels, new FakeShelves(), new FakeToasts()) { PracticeFolder = _folder };
+        new(prefs, wheels, new FakeShelves(), new FakeToasts()) { PracticeFolder = _folder, OutOfSight = true };
 
     [Fact]
     public void The_first_launch_shows_the_tour_once_and_remembers_it()
@@ -119,8 +119,9 @@ public class ServiceTests : IDisposable
             tour.Show();
             var window = tour.Window!;
             Assert.False(window.Topmost);               // the wheel (topmost, no-activate) always draws above it
-            Assert.True(window.ShowActivated);
             Assert.Equal(System.Windows.ResizeMode.CanMinimize, window.ResizeMode);
+            Assert.True(window.Left < -10000);          // tests must not flash windows at whoever runs them
+            Assert.False(window.IsActive);
         });
     }
 }
