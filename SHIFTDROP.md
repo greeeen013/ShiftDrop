@@ -7,6 +7,12 @@ The app is in `windows/`; project and namespace names still say `OpenShelf.*`, s
 - Build: `.dotnet\dotnet.exe build windows\OpenShelf.sln` (.NET SDK 10)
 - Installer: `windows\scripts\package.ps1 -Version x.y.z` with `.dotnet` first on PATH; the result is in `windows\.artifacts\release`
 
+## Known limits
+
+- IGES stores every surface on its own, so the meshes of neighbouring faces don't share points along the seams and stay open (Repair reports them).
+  Size and volume are right. STEP of the same part comes out closed, so prefer it. Checked with Mayo 0.10.0 on Creality's SpeedTestStructure:
+  STEP and BREP 0 bad edges, IGES 20,294. The gaps can't be welded by distance; that would change the shape.
+
 ## Versions
 
 ### 1.2.0 (2026-12-16)
