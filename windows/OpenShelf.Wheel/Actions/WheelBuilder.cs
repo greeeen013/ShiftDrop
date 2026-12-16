@@ -33,8 +33,15 @@ internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, 
         Add("category.convert", "Convert", "refresh-cw", WheelKind.Convert, BuildOne(WheelKind.Convert, files).Items);
         try { Add(CarryCategoryId, "Drop into app", "external-link", WheelKind.Convert, catalog.Carry(files).Entries, "Rest on a format, then drop it in any app"); }
         catch (Exception ex) { Log.Error("catalog carry", ex); }
-        Add("category.tools", "Tools", "sliders-horizontal", WheelKind.Tools, BuildOne(WheelKind.Tools, files).Items);
-        Add("category.actions", "Actions", "mouse-pointer-click", WheelKind.Actions, BuildActions());
+        var tools = BuildOne(WheelKind.Tools, files).Items;
+        if (catalog.Keep(files) is { } keep)
+        {
+            // Something from a web page: saving it and reading a QR code are the likely reasons, so they need no second step.
+            items.Add(keep);
+            items.AddRange(tools.Where(t => t.Id == "tool.readqr"));
+        }
+        Add("category.tools", "Tools", "sliders-horizontal", WheelKind.Tools, tools);
+        Add("category.actions", "Actions", "mouse-pointer-click", WheelKind.Actions, BuildActions(files));
         return new WheelModel(WheelKind.Convert, items) { Title = "Choose" };
     }
 
@@ -43,7 +50,7 @@ internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, 
         switch (kind)
         {
             case WheelKind.Actions:
-                return new WheelModel(kind, BuildActions());
+                return new WheelModel(kind, BuildActions(files));
             default:
                 try
                 {
@@ -63,7 +70,7 @@ internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, 
 
     // ---- Actions ----
 
-    private List<WheelEntry> BuildActions()
+    private List<WheelEntry> BuildActions(IReadOnlyList<string> files)
     {
         var items = new List<WheelEntry>
         {
@@ -92,6 +99,12 @@ internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, 
             return Task.CompletedTask;
         }, "link"));
         items.Add(new("action.terminal", "Terminal", run => { OpenTerminal(run.Paths[0]); return Task.CompletedTask; }, "terminal"));
+        if (catalog.Keep(files) is { } keep)
+        {
+            // The working copy's own place is of no use to anyone.
+            items.RemoveAll(i => i.Id is "action.move" or "action.copypath" or "action.terminal");
+            items.Insert(0, keep);
+        }
         return items;
     }
 

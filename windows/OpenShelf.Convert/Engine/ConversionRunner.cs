@@ -135,7 +135,7 @@ public sealed class ConversionRunner(Converter converter)
         string? destinationDirectory,
         CancellationToken cancellationToken)
     {
-        var destination = destinationDirectory ?? Path.GetDirectoryName(Path.GetFullPath(sources[0].TrimEnd('\\', '/'))) ?? ".";
+        var destination = destinationDirectory ?? OutputNaming.FolderFor(Path.GetFullPath(sources[0].TrimEnd('\\', '/')));
         var staging = Path.Combine(destination, ".os-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {

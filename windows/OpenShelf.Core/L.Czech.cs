@@ -50,6 +50,9 @@ public static partial class L
         ("Save", "Uložit"), ("Reset", "Obnovit"), ("Apply", "Použít"), ("Cancel", "Zrušit"), ("Same for all", "Stejně pro všechny"),
         ("Close without saving (Esc)", "Zavřít bez uložení (Esc)"),
 
+        ("Choose where to save the files", "Vyber, kam soubory uložit"), ("Saved {0}", "Uloženo: {0}"),
+        ("No QR code found", "QR kód nenalezen"), ("Copied QR code · {0}", "QR kód zkopírován · {0}"), ("Couldn’t read QR code · {0}", "QR kód nejde přečíst · {0}"),
+
         // ---- tray and shelves
         ("New Shelf", "Nová police"), ("Show Shelves", "Zobrazit police"), ("Close All Shelves", "Zavřít všechny police"),
         ("Open Wheel for Selection", "Otevřít kolo pro označené soubory"), ("Take the Tour…", "Spustit průvodce…"), ("Settings…", "Nastavení…"),

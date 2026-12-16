@@ -28,6 +28,7 @@ internal sealed partial class WheelWindow
                 string[]? paths = null;
                 if (e.Data.GetDataPresent(DataFormats.FileDrop))
                     paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (paths is not { Length: > 0 }) paths = VirtualFiles.Save(e.Data);
                 if (paths is not { Length: > 0 })
                 {
                     Log.Write("DragEnter: no files");
@@ -50,6 +51,7 @@ internal sealed partial class WheelWindow
                     return;
                 }
             }
+            if (_files.Count > 0 && BorrowedFiles.Contains(_files[0])) _shell.Hide();
             ApplyOver(e);
             _shell.Over((int)e.Effects);
             Describe(e);

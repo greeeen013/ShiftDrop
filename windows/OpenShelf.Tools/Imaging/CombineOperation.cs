@@ -36,7 +36,7 @@ public static class CombineOperation
             // Writing the combined file at the end takes the last share.
             progress?.Report((i + 1.0) / (paths.Count + 1));
         }
-        var directory = Path.GetDirectoryName(Path.GetFullPath(paths[0])) ?? ".";
+        var directory = OutputNaming.FolderFor(Path.GetFullPath(paths[0]));
         for (var attempt = 0; ; attempt++)
         {
             var destination = OutputNaming.UniquePath(directory, BaseName, "pdf");

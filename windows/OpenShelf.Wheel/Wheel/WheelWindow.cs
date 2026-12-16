@@ -525,9 +525,16 @@ internal sealed partial class WheelWindow : Window
         var slot = _pointerSlot is { } p && p < _slots.Count ? p : (int?)null;
         var entry = slot is { } at ? EntryAt(at) : null;
         // Moving straight from one such wedge to another starts the wait again.
-        if (slot != _dwellSlot) { _dwellSlot = slot; _dwell.Update(false, _clock.Elapsed); }
+        if (slot != _dwellSlot) { _openedAt = null; _dwellSlot = slot; _dwell.Update(false, _clock.Elapsed); }
         var carries = entry?.Carry is not null && _phase == Phase.Revealed;
         var opens = slot is { } s && (_slots[s].IsPageTurn || entry is { IsBack: true } || entry?.Submenu is not null || carries);
+        // A format that appeared right under the pointer: a small move on it says it is wanted, no need to leave and come back.
+        // Not for Back and the categories, where a nudge would send the wheel to and fro.
+        if (_openedAt is { } from && (carries || entry is { Submenu: not null, IsCategory: false }))
+        {
+            var p0 = Native.CursorPos();
+            if (Math.Max(Math.Abs(p0.X - from.X), Math.Abs(p0.Y - from.Y)) >= NudgeDistance * _scalePx) { _openedAt = null; _dwell.Update(false, _clock.Elapsed); }
+        }
         var delay = entry is { Submenu: not null, IsCategory: false } ? OptionalSubmenuDelay : PageTurnDwell.Delay;
         if (!_dwell.Update(opens, _clock.Elapsed, delay) || slot is not { } chosen) return;
         if (carries) StartCarry(entry!);
@@ -566,8 +573,12 @@ internal sealed partial class WheelWindow : Window
         ShowLevel(model, page);
     }
 
+    private const double NudgeDistance = 6;
+    private ScreenPoint? _openedAt;
+
     private void ShowLevel(WheelModel model, int page)
     {
+        _openedAt = Native.CursorPos();
         // The new wedges arrive under a resting pointer: it has to leave and come back before one of them opens.
         _dwell.PageDidTurn(true, _clock.Elapsed);
         _page = page;

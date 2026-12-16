@@ -54,8 +54,15 @@ internal sealed class ShellDragHelper
 
     private static IDataObject? Com(object data) => data as IDataObject;
 
+    private bool _hidden;
+
+    /// <summary>Takes the drag image off the screen until the pointer enters again. A browser drags the whole picture, which would
+    /// cover the wheel; with no helper calls in between, nothing draws it.</summary>
+    public void Hide() { Leave(); _hidden = true; }
+
     public void Enter(nint hwnd, object data, int effect)
     {
+        _hidden = false;
         _lastDescription = null;
         try
         {
@@ -70,7 +77,7 @@ internal sealed class ShellDragHelper
     {
         try
         {
-            if (Helper is not { } h) return;
+            if (_hidden || Helper is not { } h) return;
             var pt = Cursor();
             Check("DragOver", h.DragOver(ref pt, effect));
         }
@@ -79,7 +86,7 @@ internal sealed class ShellDragHelper
 
     public void Leave()
     {
-        try { if (Helper is { } h) Check("DragLeave", h.DragLeave()); }
+        try { if (!_hidden && Helper is { } h) Check("DragLeave", h.DragLeave()); }
         catch (Exception ex) { Failed("DragLeave", ex); }
     }
 
@@ -87,7 +94,7 @@ internal sealed class ShellDragHelper
     {
         try
         {
-            if (Helper is not { } h || Com(data) is not { } com) return;
+            if (_hidden || Helper is not { } h || Com(data) is not { } com) return;
             var pt = Cursor();
             Check("Drop", h.Drop(com, ref pt, effect));
         }
@@ -96,7 +103,7 @@ internal sealed class ShellDragHelper
 
     public void Show(bool show)
     {
-        try { if (Helper is { } h) Check("Show", h.Show(show)); }
+        try { if (!_hidden && Helper is { } h) Check("Show", h.Show(show)); }
         catch (Exception ex) { Failed("Show", ex); }
     }
 

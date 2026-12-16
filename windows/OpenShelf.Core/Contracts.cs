@@ -93,6 +93,9 @@ public interface IWheelCatalog
 
     /// <summary>Formats whose result can be dragged straight on into another app.</summary>
     WheelContent Carry(IReadOnlyList<string> paths) => new([]);
+
+    /// <summary>"Save", for files that only exist as a working copy (<see cref="BorrowedFiles"/>); null for ordinary files.</summary>
+    WheelEntry? Keep(IReadOnlyList<string> paths) => null;
 }
 
 /// <param name="Entries">In display order, everyday ones first. More than 7 are paged by the wheel (SPEC §2).</param>

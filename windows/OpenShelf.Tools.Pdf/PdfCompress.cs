@@ -142,7 +142,7 @@ public static class PdfCompressor
         var original = PdfFiles.Size(path);
         var bytes = CompressedBytes(path, level, progress, ct);
         if (!IsWorthSaving(bytes.Length, original)) return new PdfCompressResult(path, null, original, bytes.Length, false);
-        var directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var directory = OutputNaming.FolderFor(Path.GetFullPath(path));
         var destination = PdfFiles.WriteNew(bytes, directory, () => OutputNaming.Destination(path, Suffix, "pdf"), ct);
         progress?.Report(1);
         return new PdfCompressResult(path, destination, original, bytes.Length, true);

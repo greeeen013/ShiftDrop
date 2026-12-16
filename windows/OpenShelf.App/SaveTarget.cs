@@ -33,7 +33,7 @@ public sealed record SaveTarget(string? Folder, string? File = null)
     private static SaveTarget? Ask(OutputFormat format, WheelRun run)
     {
         var first = run.Paths[0].TrimEnd('\\', '/');
-        var start = Path.GetDirectoryName(Path.GetFullPath(first));
+        var start = OutputNaming.FolderFor(Path.GetFullPath(first));
         using var owner = new DialogOwner(run.Pointer);
 
         if (WritesOneFile(run.Paths, format) && format.FileExtension() is { } extension)
@@ -59,6 +59,57 @@ public sealed record SaveTarget(string? Folder, string? File = null)
 
         var folders = new OpenFolderDialog { Title = L.T("Choose where to save the converted files"), InitialDirectory = start };
         return folders.ShowDialog(owner.Window) == true ? new SaveTarget(folders.FolderName) : null;
+    }
+
+    /// <summary>Keeps dragged web pictures and attachments for good, following the same setting. Null when the user cancelled.</summary>
+    public static IReadOnlyList<string>? Keep(IPreferences preferences, WheelRun run)
+    {
+        var folder = BorrowedFiles.Downloads;
+        switch (preferences.GetSaveLocation())
+        {
+            case SaveLocation.Folder: folder = preferences.GetSaveFolder(); break;
+            case SaveLocation.Ask:
+                using (var owner = new DialogOwner(run.Pointer))
+                {
+                    if (run.Paths.Count == 1 && System.IO.File.Exists(run.Paths[0]))
+                    {
+                        var extension = Path.GetExtension(run.Paths[0]);
+                        var dialog = new SaveFileDialog
+                        {
+                            Title = L.T("Save"), FileName = Path.GetFileName(run.Paths[0]), InitialDirectory = folder, OverwritePrompt = true,
+                            Filter = extension.Length > 1 ? $"{extension[1..].ToUpperInvariant()} (*{extension})|*{extension}" : "*.*|*.*",
+                        };
+                        if (dialog.ShowDialog(owner.Window) != true) return null;
+                        System.IO.File.Copy(run.Paths[0], dialog.FileName, overwrite: true);
+                        return [dialog.FileName];
+                    }
+                    var folders = new OpenFolderDialog { Title = L.T("Choose where to save the files"), InitialDirectory = folder };
+                    if (folders.ShowDialog(owner.Window) != true) return null;
+                    folder = folders.FolderName;
+                }
+                break;
+        }
+        Directory.CreateDirectory(folder);
+        return run.Paths.Select(path => CopyInto(path, folder)).ToList();
+    }
+
+    private static string CopyInto(string path, string folder)
+    {
+        if (!Directory.Exists(path))
+        {
+            var extension = Path.GetExtension(path).TrimStart('.');
+            var file = OutputNaming.UniquePath(folder, Path.GetFileNameWithoutExtension(path), extension.Length == 0 ? null : extension);
+            System.IO.File.Copy(path, file);
+            return file;
+        }
+        var target = OutputNaming.UniquePath(folder, Path.GetFileName(path), null);
+        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        {
+            var to = Path.Combine(target, Path.GetRelativePath(path, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            System.IO.File.Copy(file, to);
+        }
+        return target;
     }
 
     /// <summary>False when one batch can write several files: several sources, or a page or slide per picture.</summary>

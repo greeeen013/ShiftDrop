@@ -140,7 +140,7 @@ internal static class PdfFiles
         byte[] bytes;
         try { bytes = ToBytes(document); if (blankStamp) bytes = BlankWriterStamp(bytes); }
         catch (Exception e) when (e is not OperationCanceledException) { throw PdfToolException.Unwritable(source, e); }
-        var directory = Path.GetDirectoryName(Path.GetFullPath(source))!;
+        var directory = OutputNaming.FolderFor(Path.GetFullPath(source));
         return WriteNew(bytes, directory, () => OutputNaming.Destination(source, suffix, "pdf"), ct);
     }
 }

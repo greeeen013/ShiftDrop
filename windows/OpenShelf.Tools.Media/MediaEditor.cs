@@ -294,7 +294,7 @@ public sealed partial class MediaEditor
         var sources = new List<Source>();
         foreach (var path in paths) sources.Add(await OpenAsync(path, cancellationToken).ConfigureAwait(false));
         var clips = sources.Select(x => x.Probed).ToList();
-        var folder = System.IO.Path.GetDirectoryName(sources[0].Path) ?? ".";
+        var folder = OutputNaming.FolderFor(sources[0].Path);
         var isVideo = clips.All(c => c.Video is not null);
         var inputs = sources.SelectMany(x => new[] { "-i", x.Path }).ToList();
         string destination;

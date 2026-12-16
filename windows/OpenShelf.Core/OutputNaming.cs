@@ -25,7 +25,7 @@ public static class OutputNaming
     /// <param name="extension">Extension of the new file without the dot, or null for a folder.</param>
     public static string Destination(string sourcePath, string? suffix, string? extension)
     {
-        var directory = Path.GetDirectoryName(sourcePath) ?? ".";
+        var directory = FolderFor(sourcePath);
         var original = Path.GetFileNameWithoutExtension(sourcePath);
         if (original.Length == 0) original = Path.GetFileName(sourcePath); // ".hidden" has no stem
         var (name, suffixPart) = SplitSuffix(suffix, VisibleName(original));
@@ -35,6 +35,11 @@ public static class OutputNaming
         var baseName = Truncated(name, room);
         return UniquePath(directory, baseName + suffixPart, extension);
     }
+
+    /// <summary>Where results made from <paramref name="sourcePath"/> go: beside it, or to Downloads for a working copy of something
+    /// dragged from a web page.</summary>
+    public static string FolderFor(string sourcePath) =>
+        BorrowedFiles.Contains(sourcePath) ? BorrowedFiles.Downloads : Path.GetDirectoryName(sourcePath) ?? ".";
 
     /// <summary>Splits off the part of a new name that comes after the original: " suffix".
     /// A name that already ends with the suffix, in any letter case, keeps its own

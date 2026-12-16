@@ -34,7 +34,7 @@ public static class PdfCombiner
                 progress?.Report((i + 1.0) / (paths.Count + 1));
             }
             if (output.PageCount == 0) throw PdfToolException.NothingToSave();
-            var directory = Path.GetDirectoryName(Path.GetFullPath(paths[0]))!;
+            var directory = OutputNaming.FolderFor(Path.GetFullPath(paths[0]));
             var bytes = PdfFiles.ToBytes(output);
             var result = PdfFiles.WriteNew(bytes, directory, () => OutputNaming.UniquePath(directory, "Combined", "pdf"), cancellationToken);
             progress?.Report(1);

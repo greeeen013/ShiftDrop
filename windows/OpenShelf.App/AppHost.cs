@@ -119,6 +119,7 @@ public static class AppHost
             try { catalog.Convert([System.IO.Path.Combine(System.IO.Path.GetTempPath(), "warmup.png")]); }
             catch { /* warm-up only */ }
             CarryConversion.CleanUp();
+            BorrowedFiles.CleanUp();
         });
 
         _tray = new TrayService(shelves, Commands);

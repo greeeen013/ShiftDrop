@@ -237,7 +237,7 @@ public static class PdfSplitter
             built.Add((Label(groups[g]), PdfFiles.ToBytes(output)));
             progress?.Report((fileIndex + 0.5 * (g + 1) / groups.Count) / fileCount);
         }
-        var directory = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!;
+        var directory = OutputNaming.FolderFor(System.IO.Path.GetFullPath(path));
         var written = new List<string>();
         try
         {

@@ -9,6 +9,11 @@ The app is in `windows/`; project and namespace names still say `OpenShelf.*`, s
 
 ## Versions
 
+### 1.1.0 (2026-12-16)
+- Drag pictures straight from a web page, attachments from a mail program and files out of a ZIP: convert, edit, read a QR code, drop into another app
+- "Save" and "Read QR" are on the first wheel for those; results go to Downloads unless you choose a place
+- A format that appears right under the pointer is picked with a small move, no need to leave it and come back
+
 ### 1.0.0 (2026-12-16)
 - One wheel with categories (or three separate wheels)
 - Drop into app: convert while dragging and drop the result straight into another app

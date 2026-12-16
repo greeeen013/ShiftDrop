@@ -69,6 +69,22 @@ public sealed class ConversionWheelCatalog(
         }).ToList());
     }
 
+    public WheelEntry? Keep(IReadOnlyList<string> paths) => !paths.All(BorrowedFiles.Contains) ? null :
+        new WheelEntry("action.save", "Save", run =>
+        {
+            try
+            {
+                if (SaveTarget.Keep(preferences, run) is not { } kept) return Task.CompletedTask;
+                Saved?.Invoke(kept);
+                toasts.Show(kept.Count == 1 ? $"Saved {Path.GetFileName(kept[0])}" : $"Saved {kept.Count} files", run.Pointer);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                toasts.Show(exception.Message, run.Pointer);
+            }
+            return Task.CompletedTask;
+        }, "circle-arrow-down");
+
     public WheelContent Tools(IReadOnlyList<string> paths) =>
         ToolsProvider?.Invoke(paths) ?? new WheelContent([], "Tools arrive in a later build");
 
