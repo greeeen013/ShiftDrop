@@ -40,6 +40,8 @@ public sealed class ToastService : IToastService
         public ToastWindow(string message)
         {
             _message = L.T(message);
+            // Instructions take longer to read than "Copied".
+            if (_message.Length > 60) _hold.Interval = TimeSpan.FromMilliseconds(_message.Length * 60);
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;

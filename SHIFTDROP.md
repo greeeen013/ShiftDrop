@@ -9,6 +9,12 @@ The app is in `windows/`; project and namespace names still say `OpenShelf.*`, s
 
 ## Versions
 
+### Next
+- 3D models: STL, 3MF, OBJ, PLY to each other, also from AMF, OFF, glTF and GLB. Built in; points are joined, triangles without area removed, wrong-way faces turned and missing triangles closed on the way
+- CAD files (STEP, IGES, BREP) to the same formats with [Mayo](https://github.com/fougue/mayo) from Extra Formats
+- Fusion, SOLIDWORKS and other programs' own files: a "How to" wedge says how to export them
+- A wheel with nothing but ZIP says which tool is missing ("MKV needs ffmpeg")
+
 ### 1.0.0 (2026-12-16)
 - One wheel with categories (or three separate wheels)
 - Drop into app: convert while dragging and drop the result straight into another app

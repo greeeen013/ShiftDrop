@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="OpenShelf.Wheel.Demo" />
+    <InternalsVisibleTo Include="OpenShelf.Wheel.Tests" />
   </ItemGroup>
 
   <ItemGroup>

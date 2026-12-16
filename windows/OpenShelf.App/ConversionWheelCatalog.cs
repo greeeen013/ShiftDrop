@@ -45,6 +45,9 @@ public sealed class ConversionWheelCatalog(
                 Submenu = format == OutputFormat.Mp3 && preferences.GetBitrateInWheel() ? () => Bitrates(format) : null,
             })
             .ToList();
+        // With little more than ZIP to offer, say what would help: above the wheel in short, and in full from a wedge of its own.
+        if (MissingToolAdvice.Instructions(paths, formats, tools) is { } instructions)
+            entries.Insert(0, new WheelEntry("help.convert", "How to", run => { toasts.Show(instructions, run.Pointer); return Task.CompletedTask; }));
         return new WheelContent(entries, MissingToolAdvice.EmptyMessage(paths, formats, tools));
     }
 
