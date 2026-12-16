@@ -33,7 +33,7 @@ public sealed class MissingToolException : Exception
     public static MissingToolException ForExecutable(string executable)
     {
         var file = Path.GetFileNameWithoutExtension(executable);
-        return new MissingToolException(file.Equals("soffice", StringComparison.OrdinalIgnoreCase) ? "LibreOffice" : file);
+        return new MissingToolException(file.ToLowerInvariant() switch { "soffice" => "LibreOffice", "mayo-conv" => "Mayo", _ => file });
     }
 }
 

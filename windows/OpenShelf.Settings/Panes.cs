@@ -585,6 +585,7 @@ internal sealed class ToolsPane : Pane
         new("calibre", "calibre", "E-books: EPUB, MOBI, AZW3 and more.", false, null, false),
         new("typst", "Typst", "Typesetting for Pandoc: well-set PDFs from Markdown, Word and e-books.", false, null, false),
         new("whisper", "whisper.cpp", "Speech to text: transcripts and subtitles (TXT, SRT, VTT) from audio and video, on this PC.", false, null, false),
+        new("mayo", "Mayo", "CAD files for 3D printing: STEP, IGES and BREP to STL, 3MF, OBJ and PLY.", false, null, false),
     ];
 
     private readonly Card _card = new();

@@ -1,16 +1,17 @@
 namespace OpenShelf.Convert;
 
 /// <summary>A free tool that adds formats OpenShelf cannot make itself, as presented in Settings and in messages that point there.</summary>
-public enum ExtraTool { Ffmpeg, LibreOffice, Pandoc }
+public enum ExtraTool { Ffmpeg, LibreOffice, Pandoc, Mayo }
 
 public static class ExtraTools
 {
-    public static IReadOnlyList<ExtraTool> All { get; } = [ExtraTool.Ffmpeg, ExtraTool.LibreOffice, ExtraTool.Pandoc];
+    public static IReadOnlyList<ExtraTool> All { get; } = [ExtraTool.Ffmpeg, ExtraTool.LibreOffice, ExtraTool.Pandoc, ExtraTool.Mayo];
 
     public static string Name(this ExtraTool tool) => tool switch
     {
         ExtraTool.Ffmpeg => "ffmpeg",
         ExtraTool.LibreOffice => "LibreOffice",
+        ExtraTool.Mayo => "Mayo",
         _ => "Pandoc",
     };
 
@@ -18,6 +19,7 @@ public static class ExtraTools
     {
         ExtraTool.Ffmpeg => tools.Ffmpeg,
         ExtraTool.LibreOffice => tools.LibreOffice,
+        ExtraTool.Mayo => tools.Mayo,
         _ => tools.Pandoc,
     };
 
@@ -28,6 +30,7 @@ public static class ExtraTools
     {
         ExtraTool.Ffmpeg => tools with { Ffmpeg = @"C:\nonexistent\ffmpeg.exe" },
         ExtraTool.LibreOffice => tools with { LibreOffice = @"C:\nonexistent\soffice.exe" },
+        ExtraTool.Mayo => tools with { Mayo = @"C:\nonexistent\mayo-conv.exe" },
         _ => tools with { Pandoc = @"C:\nonexistent\pandoc.exe" },
     };
 }
@@ -70,7 +73,22 @@ public static class MissingToolAdvice
 
     /// <summary>The message a wheel shows instead of an empty one, or null when there is nothing to say.</summary>
     public static string? EmptyMessage(IReadOnlyList<string> paths, IReadOnlyList<OutputFormat> formats, ExternalTools tools) =>
-        BlockingTool(paths, formats, tools) is { } tool ? Message(paths, tool, tools) : null;
+        ExportFrom(paths, formats) is { } program ? $"Export it from {program} first"
+        : BlockingTool(paths, formats, tools) is { } tool ? Message(paths, tool, tools) : null;
+
+    /// <summary><see cref="EmptyMessage"/> with what to do about it, for a toast.</summary>
+    public static string? Instructions(IReadOnlyList<string> paths, IReadOnlyList<OutputFormat> formats, ExternalTools tools) =>
+        ExportFrom(paths, formats) switch
+        {
+            CadPrograms.Fusion => "Only Fusion can read its files. In Fusion: File > Export > STEP or 3MF,\nor right-click the body > Save As Mesh. Then drop that file here.",
+            { } program => $"ShiftDrop can’t read {program} files. Export the model from {program}\nas STEP, 3MF or STL, then drop that file here.",
+            null => EmptyMessage(paths, formats, tools) is { } message ? $"{message}. {InstallHint}." : null,
+        };
+
+    /// <summary>The program that has to export these files first, when that is why there is nothing but ZIP.</summary>
+    private static string? ExportFrom(IReadOnlyList<string> paths, IReadOnlyList<OutputFormat> formats) =>
+        formats.Any(format => format != OutputFormat.Zip) ? null
+        : paths.Where(path => FileKinds.Of(path) == FileKind.CadProject).Select(path => CadPrograms.ByExtension[FileKinds.ExtensionOf(FileKinds.ResolveLink(path))]).FirstOrDefault();
 
     /// <summary>How a format is known to people: "PowerPoint", "WebM", "MKV"; empty for a file without an extension.</summary>
     public static string DisplayName(string extension) => extension.TrimStart('.').ToLowerInvariant() switch
@@ -82,6 +100,8 @@ public static class MissingToolAdvice
         "webm" => "WebM",
         "opus" => "Opus",
         "oga" => "OGG",
+        "stp" => "STEP",
+        "igs" => "IGES",
         var other => other.ToUpperInvariant(),
     };
 

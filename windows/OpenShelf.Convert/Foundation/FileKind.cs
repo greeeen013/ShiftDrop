@@ -15,6 +15,12 @@ public enum FileKind
     Subtitle,
     /// <summary>EPUB and Kindle books, which calibre (and, for EPUB, Pandoc) reads.</summary>
     Ebook,
+    /// <summary>3D meshes: surfaces made of triangles, read and written by the app itself.</summary>
+    Model,
+    /// <summary>CAD solids in exchange formats, which Mayo (OpenCASCADE) turns into meshes.</summary>
+    Cad,
+    /// <summary>A CAD program's own files, which only that program reads (see <see cref="CadPrograms"/>).</summary>
+    CadProject,
     Archive,
     Folder,
     Other,
@@ -52,7 +58,10 @@ public static class FileKinds
         Add(FileKind.Presentation, "ppt", "pptx", "pptm", "ppsx", "odp", "key");
         Add(FileKind.Audio, "mp3", "m4a", "m4b", "aac", "wav", "aif", "aiff", "aifc", "flac", "caf", "amr");
         Add(FileKind.Video, "mp4", "m4v", "mov", "qt", "3gp", "3g2");
+        Add(FileKind.Model, "stl", "obj", "ply", "3mf", "amf", "off", "glb", "gltf");
+        Add(FileKind.Cad, "step", "stp", "iges", "igs", "brep");
         Add(FileKind.Archive, "zip", "gz", "tgz", "tar", "bz2", "tbz", "tbz2", "xz", "txz", "7z", "rar");
+        foreach (var extension in CadPrograms.ByExtension.Keys) kinds[extension] = FileKind.CadProject;
         foreach (var extension in BookExtensions) kinds[extension] = FileKind.Ebook;
         foreach (var extension in FFmpegOnlyVideoExtensions) kinds[extension] = FileKind.Video;
         foreach (var extension in FFmpegOnlyAudioExtensions) kinds[extension] = FileKind.Audio;
@@ -104,6 +113,18 @@ public static class FileKinds
         // A second packet, when the file is long enough to have one.
         return header.Length < 189 || header[188] == 0x47;
     }
+}
+
+/// <summary>Programs whose own 3D files nothing else reads dependably, so the answer is to export from there.</summary>
+public static class CadPrograms
+{
+    public const string Fusion = "Fusion";
+
+    public static readonly IReadOnlyDictionary<string, string> ByExtension = new Dictionary<string, string>
+    {
+        ["f3d"] = Fusion, ["f3z"] = Fusion, ["sldprt"] = "SOLIDWORKS", ["sldasm"] = "SOLIDWORKS", ["ipt"] = "Inventor", ["iam"] = "Inventor",
+        ["catpart"] = "CATIA", ["catproduct"] = "CATIA", ["3dm"] = "Rhino", ["skp"] = "SketchUp", ["fcstd"] = "FreeCAD", ["blend"] = "Blender",
+    };
 }
 
 /// <summary>Recognises common formats from their first bytes, for files whose name does not say what they are.</summary>

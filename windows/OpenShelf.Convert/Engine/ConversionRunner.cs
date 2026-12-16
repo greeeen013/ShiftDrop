@@ -20,7 +20,7 @@ public sealed record BatchResult(IReadOnlyList<JobResult> Jobs, bool Cancelled)
 
     /// <summary>"Photo.png: message" for each failed job, like the Mac's failure toast.</summary>
     public IReadOnlyList<string> Failures => Jobs.Where(job => job.Error is not null)
-        .Select(job => $"{Path.GetFileName(job.Sources[0].TrimEnd('\\', '/'))}: {job.Error}").ToList();
+        .Select(job => $"{Path.GetFileName(job.Sources[0].TrimEnd('\\', '/'))}: {L.T(job.Error!)}").ToList();
 }
 
 /// <summary>Runs file jobs one batch at a time. Port of ConversionRunner.swift without the toast: it reports progress and

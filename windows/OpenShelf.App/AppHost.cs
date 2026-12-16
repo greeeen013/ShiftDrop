@@ -3,6 +3,7 @@ using OpenShelf.Automation;
 using OpenShelf.Convert;
 using OpenShelf.Convert.Documents;
 using OpenShelf.Convert.Markdown;
+using OpenShelf.Convert.Models;
 using OpenShelf.Core;
 using OpenShelf.Install;
 using OpenShelf.Settings;
@@ -66,6 +67,7 @@ public static class AppHost
         MarkdownEngines.Register(EngineRegistry.Default);
         DocumentEngines.Register(EngineRegistry.Default);
         MediaEngines.Register(EngineRegistry.Default);
+        ModelEngines.Register(EngineRegistry.Default);
 
         _installer = new ToolInstaller();
         var settings = new SettingsWindowService(_store, Commands) { ToolInstaller = _installer };

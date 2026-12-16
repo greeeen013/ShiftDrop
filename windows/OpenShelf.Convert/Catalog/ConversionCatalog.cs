@@ -22,6 +22,9 @@ public static class ConversionCatalog
     /// <summary>What calibre makes of a PDF that nothing else does.</summary>
     public static readonly IReadOnlyList<OutputFormat> CalibreFormatsForPdf = [OutputFormat.Mobi, OutputFormat.Azw3];
 
+    /// <summary>What 3D models and CAD files become, the slicers' favourites first.</summary>
+    public static readonly IReadOnlyList<OutputFormat> ModelFormats = [OutputFormat.Stl, OutputFormat.ThreeMf, OutputFormat.Obj, OutputFormat.Ply];
+
     public static readonly IReadOnlyList<OutputFormat> TranscriptAudioFormats = [OutputFormat.Txt, OutputFormat.Srt, OutputFormat.Vtt];
     public static readonly IReadOnlyList<OutputFormat> TranscriptVideoFormats = [OutputFormat.Srt, OutputFormat.Vtt];
 
@@ -100,6 +103,15 @@ public static class ConversionCatalog
                 // Without a tool that reads books, a book is just a file, as before.
                 formats.AddRange(EbookFormats(path, ext, tools));
                 if (formats.Count == 0) return [OutputFormat.Zip, OutputFormat.Tar, OutputFormat.Tgz];
+                break;
+            case FileKind.Model:
+                formats.AddRange(ModelFormats);
+                break;
+            case FileKind.Cad:
+                if (tools.Mayo is not null) formats.AddRange(ModelFormats);
+                break;
+            case FileKind.CadProject:
+                // Only the program that made it can read it; MissingToolAdvice says how to get it out of there.
                 break;
             case FileKind.Archive:
                 return [OutputFormat.Extract];

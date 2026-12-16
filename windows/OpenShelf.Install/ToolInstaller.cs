@@ -147,6 +147,7 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
             "libreoffice" => _locations.FindLibreOffice(ignored),
             "calibre" => _locations.FindCalibre(ignored),
             "typst" => _locations.FindCommand("typst", ignored),
+            "mayo" => _locations.FindCommand("mayo-conv", ignored),
             // Transcripts need the program and a model; either alone does nothing.
             "whisper" => _locations.FindCommand("whisper-cli", ignored) is { } cli && _locations.FindWhisperModel() is not null ? cli : null,
             _ => null,
@@ -478,6 +479,12 @@ public sealed class ToolInstaller : IToolInstallerUi, IDisposable
                 // whisper-cli.exe needs the DLLs beside it (whisper.dll, ggml*.dll), so the whole folder moves.
                 var exe = FindFile(unpacked, "whisper-cli.exe") ?? Missing("whisper-cli.exe");
                 return (Path.GetDirectoryName(exe)!, null);
+            }
+            case "mayo":
+            {
+                // The converter needs OpenCASCADE's DLLs and resource files beside it, so the whole folder moves.
+                var exe = FindFile(unpacked, "mayo-conv.exe") ?? Missing("mayo-conv.exe");
+                return (Path.GetDirectoryName(exe)!, exe);
             }
             default:
                 throw new ToolInstallException($"“{tool.Id}” isn’t a tool ShiftDrop can install.", InstallFailureKind.Other);
