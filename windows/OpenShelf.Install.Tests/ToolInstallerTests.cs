@@ -177,8 +177,8 @@ public class ToolInstallerTests
     {
         using var env = new Env();
         using var installer = env.Create();
-        Assert.Equal(["ffmpeg", "libreoffice", "pandoc", "calibre", "typst", "whisper"], installer.Tools.Select(t => t.Id));
-        Assert.Equal(["ffmpeg", "LibreOffice", "Pandoc", "calibre", "Typst", "whisper.cpp"], installer.Tools.Select(t => t.Name));
+        Assert.Equal(["ffmpeg", "libreoffice", "pandoc", "calibre", "typst", "whisper", "mayo"], installer.Tools.Select(t => t.Id));
+        Assert.Equal(["ffmpeg", "LibreOffice", "Pandoc", "calibre", "Typst", "whisper.cpp", "Mayo"], installer.Tools.Select(t => t.Name));
         Assert.All(installer.Tools, row => { Assert.False(row.Installed); Assert.Null(row.Location); Assert.False(row.CanRemove); });
         Assert.Equal("MP3, OGG, MKV, WebM, AVI, WMV and every audio and video conversion", installer.Tools[0].Description);
     }
@@ -253,6 +253,39 @@ public class ToolInstallerTests
         File.WriteAllText(Path.Combine(env.External, "pandoc.exe"), "p");
         var tools = ExternalTools.Detect(new ToolLocations { OwnToolsRoot = env.Root, PathDirectories = [env.External] });
         Assert.Equal(Path.Combine(env.Root, "typst", "typst.exe"), tools.PdfEngine);
+    }
+
+    [Fact]
+    public async Task MayoInstallsWholeFromItsLatestRelease()
+    {
+        using var env = new Env();
+        const string name = "Mayo-0.10.0-win64-binaries.zip", url = "https://github.com/fougue/mayo/releases/download/v0.10.0/" + name;
+        var zip = Env.Zip(("Mayo-0.10.0-win64-binaries/mayo.exe", "gui"), ("Mayo-0.10.0-win64-binaries/mayo-conv.exe", "cli"), ("Mayo-0.10.0-win64-binaries/TKernel.dll", "dll"),
+            ("Mayo-0.10.0-win64-binaries/opencascade.conf", "conf"), ("Mayo-0.10.0-win64-binaries/opencascade/resources/x", "r"));
+        env.Http.Text(ToolSources.MayoLatestApi, $$"""{"tag_name":"v0.10.0","assets":[{"name":"{{name}}.sha256","browser_download_url":"https://x/1","digest":"sha256:{{new string('1', 64)}}"},{"name":"Mayo-0.10.0-win64-installer.exe","browser_download_url":"https://x/2","digest":"sha256:{{new string('2', 64)}}"},{"name":"{{name}}","size":{{zip.Length}},"browser_download_url":"{{url}}","digest":"sha256:{{Env.Sha(zip)}}"}]}""");
+        env.Http.Bytes(url, zip);
+        using var installer = env.Create();
+        await installer.InstallAsync("mayo", new Reports(), CancellationToken.None);
+        var folder = Path.Combine(env.Root, "mayo");
+        foreach (var file in new[] { "mayo-conv.exe", "TKernel.dll", "opencascade.conf", @"opencascade\resources\x" }) Assert.True(File.Exists(Path.Combine(folder, file)), file);
+        Assert.Equal("0.10.0", installer.RecordFor("mayo")!.Version);
+        Assert.True(installer.Tools.Single(t => t.Id == "mayo").CanRemove);
+        Assert.Equal(Path.Combine(folder, "mayo-conv.exe"), ExternalTools.Detect(new ToolLocations { OwnToolsRoot = env.Root }).Mayo);
+        await installer.RemoveAsync("mayo");
+        Assert.Empty(env.Leftovers());
+    }
+
+    [Fact]
+    public async Task AnAlteredMayoDownloadIsRefused()
+    {
+        using var env = new Env();
+        const string url = "https://github.com/fougue/mayo/releases/download/v0.10.0/Mayo-0.10.0-win64-binaries.zip";
+        env.Http.Text(ToolSources.MayoLatestApi, $$"""{"tag_name":"v0.10.0","assets":[{"name":"Mayo-0.10.0-win64-binaries.zip","browser_download_url":"{{url}}","digest":"sha256:{{new string('a', 64)}}"}]}""");
+        env.Http.Bytes(url, Env.Zip(("m/mayo-conv.exe", "cli")));
+        using var installer = env.Create();
+        var error = await Assert.ThrowsAsync<ToolInstallException>(() => installer.InstallAsync("mayo", new Reports(), CancellationToken.None));
+        Assert.Equal(InstallFailureKind.Verification, error.Kind);
+        Assert.Empty(env.Leftovers());
     }
 
     private static (byte[] Zip, byte[] Model) ServeWhisper(Env env, bool lieAboutModel = false)

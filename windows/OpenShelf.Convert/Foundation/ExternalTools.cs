@@ -1,7 +1,7 @@
 namespace OpenShelf.Convert;
 
 /// <summary>Optional tools found on this PC: ffmpeg and ffprobe, cwebp, LibreOffice, Pandoc with a program it can make PDFs
-/// with, calibre's ebook-convert, and whisper.cpp. Paths are full paths to the executables, null when not found.
+/// with, calibre's ebook-convert, whisper.cpp, and Mayo. Paths are full paths to the executables, null when not found.
 /// Port of ExternalTools.swift.</summary>
 public sealed record ExternalTools
 {
@@ -18,6 +18,8 @@ public sealed record ExternalTools
     /// <summary>whisper.cpp's command-line program, for transcripts and subtitles.</summary>
     public string? Whisper { get; init; }
     public string? WhisperModel { get; init; }
+    /// <summary>Mayo's command-line converter (mayo-conv.exe), which turns CAD solids into meshes.</summary>
+    public string? Mayo { get; init; }
     /// <summary>Always empty on Windows (Pages, Numbers and Keynote do not exist); kept so the catalog ports one to one.</summary>
     public IReadOnlyCollection<IWorkFormat> IWorkApps { get; init; } = [];
 
@@ -74,6 +76,7 @@ public sealed record ExternalTools
             EbookConvert = locations.FindCalibre(ownOnly: ignored.Contains("calibre")),
             Whisper = whisper,
             WhisperModel = whisper is null ? null : locations.FindWhisperModel(),
+            Mayo = Find("mayo-conv", "mayo"),
             MicrosoftOffice = ignored.Contains("office") || !OfficeInstallation.Enabled ? [] : OfficeInstallation.All.Where(locations.OfficeInstalled).ToList(),
         };
     }
@@ -106,7 +109,7 @@ public sealed class ToolLocations
     /// <summary>Where whisper.cpp's speech models live.</summary>
     public string? ModelsDirectory { get; init; }
     /// <summary>Tools whose PATH and installed copies are ignored (only OpenShelf's own copies count), to try OpenShelf as
-    /// someone without them sees it: "ffmpeg" (covers ffprobe), "cwebp", "pandoc", "libreoffice", "calibre", "whisper", "office" (Microsoft Office).
+    /// someone without them sees it: "ffmpeg" (covers ffprobe), "cwebp", "pandoc", "libreoffice", "calibre", "whisper", "mayo", "office" (Microsoft Office).
     /// From the OPENSHELF_IGNORED_TOOLS environment variable, comma separated.</summary>
     public IReadOnlySet<string> IgnoredTools { get; init; } = new HashSet<string>();
     /// <summary>Whether a Microsoft Office app is installed. Nothing by default; <see cref="Standard"/> reads the registry.</summary>
@@ -150,6 +153,8 @@ public sealed class ToolLocations
                 Under(userProfile, "ffmpeg", "bin"),
                 @"C:\ffmpeg\bin",
                 Under(programFiles, "wkhtmltopdf", "bin"),
+                Under(programFiles, "Fougue", "Mayo"),
+                Under(scoop, "apps", "mayo", "current"),
                 Under(programFiles, "Typst"),
                 Under(localAppData, "Programs", "Typst")),
             LibreOfficeCandidates = Existing(
@@ -188,7 +193,7 @@ public sealed class ToolLocations
     {
         var file = name + ".exe";
         // The folder OpenShelf downloads a tool into is named for the tool; ffprobe lives with ffmpeg.
-        var folder = name switch { "ffprobe" => "ffmpeg", "whisper-cli" => "whisper", _ => name };
+        var folder = name switch { "ffprobe" => "ffmpeg", "whisper-cli" => "whisper", "mayo-conv" => "mayo", _ => name };
         var directories = OwnDirectories(folder).ToList();
         if (!ownOnly) directories.AddRange(PathDirectories.Concat(CommandDirectories).Concat(extraDirectories ?? []));
         foreach (var directory in directories)

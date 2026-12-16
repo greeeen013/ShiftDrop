@@ -56,6 +56,7 @@ Engine: Images = `ImageEngine` (Magick.NET), Archives = `ArchiveEngine`, Subtitl
 | DOCX | from images only | RTF HTML MD EPUB PPTX ODT | later |
 | XLSX CSV TSV | Sheets (PDF source later) | ODS | later (LibreOffice) |
 | ZIP TAR TGZ EXTRACT | Archives | MOBI AZW3 | later (calibre) |
+| STL 3MF OBJ PLY | `OpenShelf.Convert.Models`: built in from meshes (also AMF, OFF, glTF, GLB), through Mayo from STEP, IGES, BREP | | |
 | PAGES NUMBERS KEY | never on Windows (no Apple apps) | | |
 
 ## Deliberate differences from the Mac

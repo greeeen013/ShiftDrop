@@ -30,7 +30,8 @@ internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, 
             });
         }
 
-        Add("category.convert", "Convert", "refresh-cw", WheelKind.Convert, BuildOne(WheelKind.Convert, files).Items);
+        var convert = BuildOne(WheelKind.Convert, files);
+        Add("category.convert", "Convert", "refresh-cw", WheelKind.Convert, convert.Items, convert.Title);
         try { Add(CarryCategoryId, "Drop into app", "external-link", WheelKind.Convert, catalog.Carry(files).Entries, "Rest on a format, then drop it in any app"); }
         catch (Exception ex) { Log.Error("catalog carry", ex); }
         var tools = BuildOne(WheelKind.Tools, files).Items;
@@ -55,7 +56,8 @@ internal sealed class WheelBuilder(IShelfService shelves, IToastService toasts, 
                 try
                 {
                     var content = kind == WheelKind.Convert ? catalog.Convert(files) : catalog.Tools(files);
-                    return new WheelModel(kind, content.Entries, content.EmptyMessage);
+                    // Entries with a message ("MKV needs ffmpeg" over a lone ZIP) carry it where the wheel's name goes.
+                    return new WheelModel(kind, content.Entries, content.EmptyMessage) { Title = content.Entries.Count > 0 ? content.EmptyMessage : null };
                 }
                 catch (Exception ex)
                 {

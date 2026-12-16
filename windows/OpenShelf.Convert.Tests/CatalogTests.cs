@@ -14,7 +14,9 @@ public class FileKindTests
      InlineData("a.srt", FileKind.Subtitle), InlineData("a.zip", FileKind.Archive), InlineData("a.tar.gz", FileKind.Archive), InlineData("a.7z", FileKind.Archive),
      InlineData("a.csv", FileKind.Spreadsheet), InlineData("a.xlsx", FileKind.Spreadsheet), InlineData("a.ods", FileKind.Spreadsheet), InlineData("a.numbers", FileKind.Spreadsheet),
      InlineData("a.pptx", FileKind.Presentation), InlineData("a.key", FileKind.Presentation),
-     InlineData("a.epub", FileKind.Ebook), InlineData("a.mobi", FileKind.Ebook), InlineData("a.xyz123", FileKind.Other)]
+     InlineData("a.epub", FileKind.Ebook), InlineData("a.mobi", FileKind.Ebook), InlineData("a.xyz123", FileKind.Other),
+     InlineData("a.STL", FileKind.Model), InlineData("a.3mf", FileKind.Model), InlineData("a.obj", FileKind.Model), InlineData("a.glb", FileKind.Model),
+     InlineData("a.step", FileKind.Cad), InlineData("a.IGS", FileKind.Cad), InlineData("a.f3d", FileKind.CadProject), InlineData("a.sldprt", FileKind.CadProject)]
     public void ClassifiesByExtension(string name, FileKind kind) => Assert.Equal(kind, FileKinds.Of(@"C:\nonexistent\" + name));
 
     [Fact]
@@ -87,7 +89,7 @@ public class FileKindTests
 public class OutputFormatTests
 {
     [Fact]
-    public void EveryMacFormatExists() => Assert.Equal(46, OutputFormats.All.Count);
+    public void EveryMacFormatAndTheModelsExist() => Assert.Equal(46 + 4, OutputFormats.All.Count);
 
     [Fact]
     public void TitlesAndExtensions()
@@ -100,6 +102,11 @@ public class OutputFormatTests
         Assert.Equal("jpg", Jpg.Id());
         Assert.Equal(Heic, OutputFormats.FromId("HEIC"));
         Assert.Null(OutputFormats.FromId("nope"));
+        Assert.Equal("3mf", ThreeMf.Id());
+        Assert.Equal("3MF", ThreeMf.Title());
+        Assert.Equal("3mf", ThreeMf.FileExtension());
+        Assert.True(ThreeMf.Matches(".3MF"));
+        Assert.All(OutputFormats.All, format => Assert.Equal(format, OutputFormats.FromId(format.Id().ToUpperInvariant())));
     }
 
     [Fact]
@@ -216,6 +223,39 @@ public class ConversionCatalogTests
         Assert.Equal([Txt, Vtt, Zip], Formats("a.srt", Fakes.None));
         Assert.Contains(M4a, ConversionCatalog.Formats([P("a.mp4")], Fakes.All, _ => true));
         Assert.DoesNotContain(M4a, ConversionCatalog.Formats([P("a.mp4")], Fakes.All, _ => false));
+    }
+
+    [Fact]
+    public void ModelsConvertBuiltInAndCadNeedsMayo()
+    {
+        Assert.Equal([ThreeMf, Obj, Ply, Zip], Formats("a.stl", Fakes.None));
+        Assert.Equal([Stl, Obj, Ply, Zip], Formats("a.3mf", Fakes.None));
+        Assert.Equal([Stl, ThreeMf, Obj, Ply, Zip], Formats("a.glb", Fakes.None));
+        Assert.Equal([Zip], Formats("a.step", Fakes.None));
+        var mayo = Fakes.None with { Mayo = @"C:\fake\mayo-conv.exe" };
+        Assert.Equal([Stl, ThreeMf, Obj, Ply, Zip], Formats("a.step", mayo));
+        Assert.Equal([ThreeMf, Obj, Ply, Zip], ConversionCatalog.Formats([P("a.stp"), P("b.stl")], mayo));
+        // No tool helps with a CAD program's own files.
+        Assert.Equal([Zip], Formats("a.f3d", Fakes.All with { Mayo = "m" }));
+    }
+
+    [Fact]
+    public void CadProgramsOwnFilesSayHowToExport()
+    {
+        string? Short(params string[] names) => MissingToolAdvice.EmptyMessage(names.Select(P).ToList(), ConversionCatalog.Formats(names.Select(P).ToList(), Fakes.None), Fakes.None);
+        string? Full(params string[] names) => MissingToolAdvice.Instructions(names.Select(P).ToList(), ConversionCatalog.Formats(names.Select(P).ToList(), Fakes.None), Fakes.None);
+        Assert.Equal("Export it from Fusion first", Short("a.f3d"));
+        Assert.Equal("Export it from Fusion first", Short("b.stl", "a.f3z"));
+        Assert.Equal("Export it from SOLIDWORKS first", Short("a.SLDPRT"));
+        Assert.Contains("File > Export > STEP or 3MF", Full("a.f3d"));
+        Assert.Contains("Export the model from Rhino", Full("a.3dm"));
+        Assert.Equal("STEP needs Mayo", Short("a.stp"));
+        Assert.Equal("STEP and IGES need Mayo", Short("a.step", "b.igs"));
+        Assert.Equal("STEP needs Mayo. Install it in Settings → Extra Formats.", Full("a.stp"));
+        Assert.Equal("MKV needs ffmpeg. Install it in Settings → Extra Formats.", Full("a.mkv"));
+        Assert.Null(Full("a.stl"));
+        Assert.Null(Full("a.xyz"));
+        Assert.Null(Full("a.zip"));
     }
 
     [Fact]

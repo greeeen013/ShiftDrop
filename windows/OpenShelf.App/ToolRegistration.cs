@@ -10,5 +10,6 @@ public static class ToolRegistration
         OpenShelf.Tools.VisionEditors.VisionTools.Register(tools);
         OpenShelf.Tools.PdfEditors.PdfTools.Register(tools);
         OpenShelf.Tools.MediaEditors.MediaTools.Register(tools);
+        ModelRepairTool.Register(tools);
     }
 }

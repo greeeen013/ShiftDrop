@@ -56,6 +56,8 @@ public static class ToolSources
     public const string WhisperReleasesApi = "https://api.github.com/repos/ggml-org/whisper.cpp/releases?per_page=20";
     public const string WhisperModelsApi = "https://huggingface.co/api/models/ggerganov/whisper.cpp/tree/main";
     public const string WhisperModelBase = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/";
+    // Mayo: GitHub release (digest listed by GitHub). The zip holds the program, its command-line converter and OpenCASCADE.
+    public const string MayoLatestApi = "https://api.github.com/repos/fougue/mayo/releases/latest";
     /// <summary>Multilingual, 190 MB, good accuracy at a speed a laptop CPU manages.</summary>
     public const string WhisperModel = "ggml-small-q5_1.bin";
 
@@ -77,6 +79,8 @@ public static class ToolSources
         new("whisper", "whisper.cpp", "Speech to text: transcripts and subtitles (TXT, SRT, VTT) from audio and video, on this PC.", PackageKind.Zip,
             [new("github.com/ggml-org/whisper.cpp", ResolveWhisper)], "", SignaturePolicy.None,
             [new ExtraFile(Path.Combine("models", WhisperModel), "the speech model", ResolveWhisperModel)]),
+        new("mayo", "Mayo", "CAD files for 3D printing: STEP, IGES and BREP to STL, 3MF, OBJ and PLY.", PackageKind.Zip,
+            [new("github.com/fougue/mayo", ResolveMayo)], "Fougue.Mayo", SignaturePolicy.IfSigned),
     ];
 
     // ---- Resolvers ---------------------------------------------------------------------------------------------
@@ -126,6 +130,14 @@ public static class ToolSources
         var asset = FindAsset(release.RootElement, name => name == wanted)
             ?? throw new SourceUnavailableException("No Typst download for Windows was found.");
         return FromAsset(asset, "Typst", Tag(release.RootElement));
+    }
+
+    public static async Task<ResolvedDownload> ResolveMayo(SourceHttp http, CancellationToken ct)
+    {
+        using var release = await http.GetJsonAsync(new Uri(MayoLatestApi), ct);
+        var asset = FindAsset(release.RootElement, name => Regex.IsMatch(name, @"^Mayo-[\d.]+-win64-binaries\.zip$"))
+            ?? throw new SourceUnavailableException("No Mayo download for Windows was found.");
+        return FromAsset(asset, "Mayo", Tag(release.RootElement));
     }
 
     /// <summary>The newest stable whisper.cpp release that has a Windows CPU build (some releases ship none), else the newest of any.</summary>

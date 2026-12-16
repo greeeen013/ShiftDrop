@@ -9,6 +9,13 @@ The app is in `windows/`; project and namespace names still say `OpenShelf.*`, s
 
 ## Versions
 
+### 1.2.0 (2026-12-16)
+- 3D models: STL, 3MF, OBJ, PLY to each other, also from AMF, OFF, glTF and GLB. Built in; points are joined, triangles without area removed, wrong-way faces turned and missing triangles closed on the way
+- CAD files (STEP, IGES, BREP) to the same formats with [Mayo](https://github.com/fougue/mayo) from Extra Formats
+- Fusion, SOLIDWORKS and other programs' own files: a "How to" wedge says how to export them
+- A wheel with nothing but ZIP says which tool is missing ("MKV needs ffmpeg")
+- Repair, a tool for 3D models: saves a cleaned copy in the same format and says whether bad edges remain
+
 ### 1.1.0 (2026-12-16)
 - Drag pictures straight from a web page, attachments from a mail program and files out of a ZIP: convert, edit, read a QR code, drop into another app
 - "Save" and "Read QR" are on the first wheel for those; results go to Downloads unless you choose a place

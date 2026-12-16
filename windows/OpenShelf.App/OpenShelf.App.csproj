@@ -47,6 +47,7 @@
     <ProjectReference Include="..\OpenShelf.Convert.Markdown\OpenShelf.Convert.Markdown.csproj" />
     <ProjectReference Include="..\OpenShelf.Convert.Documents\OpenShelf.Convert.Documents.csproj" />
     <ProjectReference Include="..\OpenShelf.Convert.Media\OpenShelf.Convert.Media.csproj" />
+    <ProjectReference Include="..\OpenShelf.Convert.Models\OpenShelf.Convert.Models.csproj" />
     <ProjectReference Include="..\OpenShelf.Install\OpenShelf.Install.csproj" />
     <ProjectReference Include="..\OpenShelf.Update\OpenShelf.Update.csproj" />
     <ProjectReference Include="..\OpenShelf.Automation\OpenShelf.Automation.csproj" />

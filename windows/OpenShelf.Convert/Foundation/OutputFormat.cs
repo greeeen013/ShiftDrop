@@ -20,6 +20,8 @@ public enum OutputFormat
     Zip, Tar, Tgz, Extract,
     // Apple's own, saved by Pages, Numbers and Keynote. Never offered on Windows (no such apps), kept so ids match the Mac.
     Pages, Numbers, Key,
+    // 3D models
+    Stl, ThreeMf, Obj, Ply,
 }
 
 /// <summary>Properties of <see cref="OutputFormat"/>.</summary>
@@ -28,9 +30,10 @@ public static class OutputFormats
     public static IReadOnlyList<OutputFormat> All { get; } = Enum.GetValues<OutputFormat>();
 
     /// <summary>Stable lower-case id ("jpg", "tgz", "extract"), the Mac's raw value. Wheel entries use "convert.&lt;id&gt;".</summary>
-    public static string Id(this OutputFormat format) => format.ToString().ToLowerInvariant();
+    public static string Id(this OutputFormat format) => format == OutputFormat.ThreeMf ? "3mf" : format.ToString().ToLowerInvariant();
 
     public static OutputFormat? FromId(string id) =>
+        id.Equals("3mf", StringComparison.OrdinalIgnoreCase) ? OutputFormat.ThreeMf :
         Enum.TryParse<OutputFormat>(id, ignoreCase: true, out var format) && Enum.IsDefined(format) ? format : null;
 
     /// <summary>The label on a wedge: "JPG", "TAR.GZ", "UNZIP".</summary>
