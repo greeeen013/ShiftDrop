@@ -1,6 +1,6 @@
 name: Windows Release
 
-# Push a tag like win-v0.1.0 to build, pack and publish OpenShelf for Windows.
+# Push a tag like shiftdrop-v1.3.0 to build, pack and publish ShiftDrop.
 # The release gets the installer, the portable zip and the Velopack update feed,
 # which the installed app reads through GitHub Releases.
 #
@@ -10,7 +10,7 @@ name: Windows Release
 #     with AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET for the service principal
 on:
   push:
-    tags: ['win-v*']
+    tags: ['shiftdrop-v*']
 
 permissions:
   contents: write
@@ -36,8 +36,8 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = $env:TAG -replace '^win-v', ''
-          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '$env:TAG' is not win-vMAJOR.MINOR.PATCH" }
+          $version = $env:TAG -replace '^shiftdrop-v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '$env:TAG' is not shiftdrop-vMAJOR.MINOR.PATCH" }
           "version=$version" >> $env:GITHUB_OUTPUT
           "prerelease=$($version.Contains('-').ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
@@ -56,7 +56,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          foreach ($channel in 'win', 'win-arm64') {
+          foreach ($channel in 'win') {
             vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token $env:GH_TOKEN --channel $channel --outputDir windows/.artifacts/release
           }
 
@@ -83,33 +83,32 @@ jobs:
             Write-Host 'No signing secret set; the installer will be unsigned.'
           }
 
-      - name: Pack (x64 and arm64)
+      - name: Pack (x64)
         shell: pwsh
         env:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-        run: ./windows/scripts/package.ps1 -Version ${{ steps.version.outputs.version }} -Arch both
+        run: ./windows/scripts/package.ps1 -Version ${{ steps.version.outputs.version }} -Arch x64
 
       - name: Upload to GitHub Releases
         shell: pwsh
         run: |
-          # Uploaded as a draft, then published below without the "Latest" flag: the Mac
-          # updater reads releases/latest/download/appcast.xml, which a Windows release must not take over.
+          # Uploaded as a draft and published only when every file is there, so no installed copy sees half a release.
           $pre = if ('${{ steps.version.outputs.prerelease }}' -eq 'true') { '--pre' } else { $null }
-          foreach ($channel in 'win', 'win-arm64') {
+          foreach ($channel in 'win') {
             $uploadArgs = @('upload', 'github',
               '--repoUrl', "https://github.com/${{ github.repository }}",
               '--token', $env:GH_TOKEN,
               '--outputDir', 'windows/.artifacts/release',
               '--channel', $channel,
               '--tag', $env:TAG,
-              '--releaseName', "OpenShelf for Windows ${{ steps.version.outputs.version }}",
+              '--releaseName', "ShiftDrop ${{ steps.version.outputs.version }}",
               '--targetCommitish', '${{ github.sha }}',
               '--merge')
             if ($pre) { $uploadArgs += $pre }
             vpk @uploadArgs
             if ($LASTEXITCODE -ne 0) { throw "vpk upload ($channel) failed" }
           }
-          gh release edit $env:TAG --repo ${{ github.repository }} --draft=false --latest=false
+          gh release edit $env:TAG --repo ${{ github.repository }} --draft=false
           if ($LASTEXITCODE -ne 0) { throw 'Could not publish the release' }

@@ -107,11 +107,7 @@ public static class AppHost
         settings.ExplorerEntryEnabled = () => ExplorerIntegration.IsRegistered();
         settings.SetExplorerEntry = SetExplorerEntry;
         _updates = UpdateWiring.Create(_store, toasts, CursorPoint, beforeRestart: Stop);
-        Commands.CheckForUpdates = () =>
-        {
-            if (UpdatesConfigured) _ = _updates.CheckInteractivelyAsync();
-            else toasts.Show("Updates aren't set up for this version yet.", CursorPoint());
-        };
+        Commands.CheckForUpdates = () => _ = _updates.CheckInteractivelyAsync();
         Commands.Quit = app.Shutdown;
 
         // The first catalog call loads the image library and looks for external tools (about 0.7 s).
@@ -127,13 +123,11 @@ public static class AppHost
         _tray = new TrayService(shelves, Commands);
         _tray.Start();
         wheels.Start();
-        if (UpdatesConfigured) _updates.Start();
+        _updates.Start();
         _watched.Start();
         SyncExplorerEntry();
         _tour.ShowOnFirstRunIfNeeded();
     }
-
-    private static bool UpdatesConfigured => OpenShelf.Update.VelopackBackend.DefaultRepository.Length > 0;
 
     /// <summary>The first run of a released copy turns "Open at login" on; after that the setting is the user's. Builds run from a
     /// source folder are left out, so a test never leaves a start-up entry behind.</summary>

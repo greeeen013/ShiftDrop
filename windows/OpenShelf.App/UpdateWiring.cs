@@ -32,7 +32,7 @@ internal static class UpdateWiring
         var done = new TaskCompletionSource<bool>();
         OnUi(() =>
         {
-            var yes = MessageBox.Show(text, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            var yes = MessageBox.Show(OpenShelf.Core.L.T(text), OpenShelf.Core.L.T(title), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
             if (yes) then?.Invoke();
             done.SetResult(yes);
         });

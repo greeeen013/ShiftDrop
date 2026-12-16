@@ -1,20 +1,20 @@
-# OpenShelf for Windows
+# ShiftDrop
 
-The Windows port of OpenShelf: drag files, hold the trigger, drop on a wheel wedge to convert, copy, share or shelve them.
+Built on the Windows port of OpenShelf: drag files, hold the trigger, drop on a wheel wedge to convert, copy, share or shelve them.
 C# on .NET 10 with WPF. It runs on Windows 10 22H2 and Windows 11. `PLAN.md` has the architecture and status; `../docs/SPEC.md`
 is the behaviour reference.
 
 ## Install
 
-1. Download `OpenShelf-win-Setup.exe` from the newest `win-v*` release on the
-   [Releases page](https://github.com/Manan-Santoki/openshelf/releases) (use `OpenShelf-win-arm64-Setup.exe` on an ARM PC).
+1. Download `ShiftDrop-win-Setup.exe` from the newest `shiftdrop-v*` release on the
+   [Releases page](https://github.com/greeeen013/ShiftDrop/releases).
 2. Run it. There are no questions: it installs for the current user only (no administrator prompt) into
-   `%LOCALAPPDATA%\OpenShelfApp`, adds a Start menu entry and starts OpenShelf.
-3. OpenShelf lives in the notification area. Uninstall from Settings, Apps, Installed apps.
+   `%LOCALAPPDATA%\ShiftDropApp`, adds a Start menu entry and starts ShiftDrop.
+3. ShiftDrop lives in the notification area. Uninstall from Settings, Apps, Installed apps.
 
-A silent install for scripts: `OpenShelf-win-Setup.exe --silent` (add `--installto <folder>` to choose the folder).
+A silent install for scripts: `ShiftDrop-win-Setup.exe --silent` (add `--installto <folder>` to choose the folder).
 
-`OpenShelf-win-Portable.zip` is the same app without the installer. Portable copies do not update themselves.
+`ShiftDrop-win-Portable.zip` is the same app without the installer. Portable copies do not update themselves.
 
 ### What you see on first run (unsigned builds)
 
@@ -30,9 +30,9 @@ already trusts (see below).
 
 ### Updates
 
-Installed copies check GitHub Releases for a newer `win-v*` release 30 seconds after launch and then daily, unless
-Settings, Updates, "Automatic updates" is off. A found update downloads in the background and OpenShelf asks whether to
-restart into it; if you say no, it installs the next time OpenShelf starts. **Check for Updates…** in the tray menu checks
+Installed copies check GitHub Releases for a newer `shiftdrop-v*` release 30 seconds after launch and then daily, unless
+Settings, Updates, "Automatic updates" is off. A found update downloads in the background and ShiftDrop asks whether to
+restart into it; if you say no, it installs the next time ShiftDrop starts. **Check for Updates…** in the tray menu checks
 on demand. A copy that was not installed with the installer (a build folder, the portable zip) answers "Updates only work in
 the installed app" instead of failing. Updates are delta packages when possible, so they are usually small.
 
@@ -78,26 +78,26 @@ This publishes self-contained builds and writes to `windows\.artifacts\release`:
 
 | File | Purpose |
 |---|---|
-| `OpenShelf-win-Setup.exe` | The installer (x64) |
-| `OpenShelf-win-Portable.zip` | Portable build |
-| `OpenShelfApp-<version>-full.nupkg`, `-delta.nupkg` | Update packages |
+| `ShiftDrop-win-Setup.exe` | The installer (x64) |
+| `ShiftDrop-win-Portable.zip` | Portable build |
+| `ShiftDropApp-<version>-full.nupkg`, `-delta.nupkg` | Update packages |
 | `releases.win.json`, `RELEASES`, `assets.win.json` | The update feed |
-| `OpenShelf-win-arm64-*`, `releases.win-arm64.json` | The same for ARM64 (own channel, `-Arch arm64` or `both`) |
+| `ShiftDrop-win-arm64-*`, `releases.win-arm64.json` | The same for ARM64 (own channel, `-Arch arm64` or `both`) |
 
-The version is stamped into the executable and the update packages. The package id is `OpenShelfApp` on purpose: Velopack owns
-`%LOCALAPPDATA%\<id>` and deletes it on uninstall, while OpenShelf keeps logs, models and tools in `%LOCALAPPDATA%\OpenShelf`.
+The version is stamped into the executable and the update packages. The package id is `ShiftDropApp` on purpose: Velopack owns
+`%LOCALAPPDATA%\<id>` and deletes it on uninstall, while ShiftDrop keeps logs, models and tools in `%LOCALAPPDATA%\ShiftDrop`.
 The app icon is `OpenShelf.App/Assets/OpenShelf.ico`, generated from `Support/AppIcon.png` by `scripts/make_icon.py` (frames from 40 px up are the real artwork; the 16, 20, 24 and 32 px frames are a simplified redraw of the same mark so it stays legible in the taskbar and tray). The same file is embedded in `OpenShelf.Ui` and gives every window, and the tray, its icon.
 
 To publish a release:
 
 ```bash
-git tag win-v0.1.0
-git push origin win-v0.1.0
+git tag shiftdrop-v0.1.0
+git push origin shiftdrop-v0.1.0
 ```
 
 `.github/workflows/windows-release.yml` then tests, packs both architectures, uploads to a GitHub Release named
-"OpenShelf for Windows 0.1.0" and publishes it. The Windows release is deliberately **not** marked "Latest": the Mac updater
-reads `releases/latest/download/appcast.xml`, which a Windows release does not have. A version with a dash (`win-v0.2.0-beta.1`)
+"ShiftDrop for Windows 0.1.0" and publishes it. The Windows release is deliberately **not** marked "Latest": the Mac updater
+reads `releases/latest/download/appcast.xml`, which a Windows release does not have. A version with a dash (`shiftdrop-v0.2.0-beta.1`)
 becomes a prerelease, which installed copies ignore.
 
 `windows-ci.yml` builds, tests and does an unsigned trial pack on every push and pull request that touches `windows/`.
@@ -117,6 +117,6 @@ arguments) or `-AzureSignFile path\to\metadata.json`.
 
 ### winget
 
-Not set up. Once a signed (or at least stable) installer exists, a winget manifest for `OpenShelf-win-Setup.exe`
+Not set up. Once a signed (or at least stable) installer exists, a winget manifest for `ShiftDrop-win-Setup.exe`
 (`InstallerType: exe`, switches `--silent`) can be submitted to `microsoft/winget-pkgs` with `wingetcreate`. Because the app
 updates itself, set the manifest's `UpgradeBehavior: uninstallPrevious` or leave upgrades to the in-app updater.

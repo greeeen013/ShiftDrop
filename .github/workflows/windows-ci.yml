@@ -60,6 +60,6 @@ jobs:
       - name: Keep the installer
         uses: actions/upload-artifact@v4
         with:
-          name: OpenShelf-win-Setup-ci
-          path: windows/.artifacts/release/OpenShelf-win-Setup.exe
+          name: ShiftDrop-win-Setup-ci
+          path: windows/.artifacts/release/ShiftDrop-win-Setup.exe
           retention-days: 3

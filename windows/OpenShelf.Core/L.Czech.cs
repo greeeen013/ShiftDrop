@@ -146,6 +146,10 @@ public static partial class L
         ("Check for updates automatically", "Kontrolovat aktualizace automaticky"), ("Check for Updates", "Zkontrolovat"), ("You're using this version.", "Tuto verzi používáš."),
         ("ShiftDrop looks for a new version now and then and tells you when one is ready.", "Aplikace občas zkontroluje novou verzi a dá ti vědět, až bude připravená."),
         ("ShiftDrop is built on OpenShelf, free software under the MIT licence.", "ShiftDrop vychází z OpenShelfu, svobodného softwaru s licencí MIT."),
-        ("Updates aren't set up for this version yet.", "Aktualizace pro tuto verzi zatím nejsou nastavené."),
+        ("ShiftDrop {0} is available (you have {1}).\n\nDownload it and restart ShiftDrop now?", "Je tu ShiftDrop {0} (máš {1}).\n\nStáhnout ho a restartovat aplikaci?"),
+        ("Update available", "Je tu aktualizace"), ("Update ready", "Aktualizace je připravená"),
+        ("ShiftDrop is up to date", "ShiftDrop je aktuální"), ("Downloading ShiftDrop {0}…", "Stahuji ShiftDrop {0}…"), ("ShiftDrop is up to date ({0})", "ShiftDrop je aktuální ({0})"),
+        ("ShiftDrop {0} has been downloaded.\n\nRestart ShiftDrop to finish updating? If you choose No, it installs the next time ShiftDrop starts.", "ShiftDrop {0} je stažený.\n\nRestartovat a dokončit aktualizaci? Když zvolíš Ne, nainstaluje se při příštím spuštění."),
+        ("Couldn't check for updates: {0}", "Aktualizace nejde zkontrolovat: {0}"), ("Couldn't install the update: {0}", "Aktualizaci nejde nainstalovat: {0}"),
     ];
 }

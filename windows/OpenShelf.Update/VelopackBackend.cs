@@ -7,14 +7,14 @@ namespace OpenShelf.Update;
 /// <summary>Velopack-backed <see cref="IUpdateBackend"/>. Releases come from GitHub Releases, or any <see cref="IUpdateSource"/>.</summary>
 public sealed class VelopackBackend : IUpdateBackend
 {
-    /// <summary>The repository this fork's releases are published to; empty while there is none, which turns updates off. It must never
-    /// be the original OpenShelf repository: its releases would replace this version.</summary>
-    public static readonly string DefaultRepository = "";
+    /// <summary>The repository ShiftDrop's releases are published to. It must never be the original OpenShelf repository: its releases
+    /// would replace this version.</summary>
+    public const string DefaultRepository = "https://github.com/greeeen013/ShiftDrop";
 
     private readonly UpdateManager? _manager;
 
-    public VelopackBackend(string? repositoryUrl = null)
-        : this(new GithubSource(repositoryUrl ?? (DefaultRepository.Length > 0 ? DefaultRepository : "https://localhost/none/none"), accessToken: null, prerelease: RunningPrerelease()))
+    public VelopackBackend(string repositoryUrl = DefaultRepository)
+        : this(new GithubSource(repositoryUrl, accessToken: null, prerelease: RunningPrerelease()))
     {
     }
 

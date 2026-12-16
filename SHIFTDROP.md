@@ -3,9 +3,20 @@
 A local file converter for Windows, built on [OpenShelf](https://github.com/Manan-Santoki/OpenShelf) (MIT, see `LICENSE`).
 The app is in `windows/`; project and namespace names still say `OpenShelf.*`, so changes from the original stay easy to merge.
 
-- Branch `shiftdrop`: this app. Remote `upstream`: the original project (read only, never push there).
+- Branch `main`: this app. Remote `upstream`: the original project (read only, never push there).
 - Build: `.dotnet\dotnet.exe build windows\OpenShelf.sln` (.NET SDK 10)
 - Installer: `windows\scripts\package.ps1 -Version x.y.z` with `.dotnet` first on PATH; the result is in `windows\.artifacts\release`
+
+## Releasing
+
+Add the version below, commit, then push a tag; GitHub Actions tests, builds and publishes it, and installed copies update themselves:
+
+```powershell
+git tag -a shiftdrop-v1.3.0 -m "ShiftDrop 1.3.0"
+git push origin main shiftdrop-v1.3.0
+```
+
+Never `git push --tags`: the original project's tags are in this clone too.
 
 ## Known limits
 
@@ -14,6 +25,9 @@ The app is in `windows/`; project and namespace names still say `OpenShelf.*`, s
   STEP and BREP 0 bad edges, IGES 20,294. The gaps can't be welded by distance; that would change the shape.
 
 ## Versions
+
+### 1.2.1 (2026-12-16)
+- Automatic updates from ShiftDrop's own releases on GitHub
 
 ### 1.2.0 (2026-12-16)
 - 3D models: STL, 3MF, OBJ, PLY to each other, also from AMF, OFF, glTF and GLB. Built in; points are joined, triangles without area removed, wrong-way faces turned and missing triangles closed on the way
