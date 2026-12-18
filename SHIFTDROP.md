@@ -26,6 +26,9 @@ Never `git push --tags`: the original project's tags are in this clone too.
 
 ## Versions
 
+### 1.3.0 (2026-12-18)
+- Paste pictures into folders: with a picture copied, Ctrl+V in an Explorer folder or on the desktop saves it there as a PNG and selects it (Settings > General > Clipboard, on by default)
+
 ### 1.2.1 (2026-12-16)
 - Automatic updates from ShiftDrop's own releases on GitHub
 
