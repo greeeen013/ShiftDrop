@@ -115,9 +115,14 @@ internal sealed class GeneralPane : Pane
             });
         OnSync(() => explorer.Visibility = hooks.SetExplorerEntry is null ? Visibility.Collapsed : Visibility.Visible);
 
+        var paste = ToggleRow("Paste pictures into folders as files",
+            "With a picture copied, press Ctrl+V in an Explorer folder or on the desktop and it's saved there as a PNG.",
+            preferences.GetPasteImages, preferences.SetPasteImages);
+
         var startup = Kit.Section("Startup", null, new Card(login, explorer));
         startup.Children.Add(tip);
-        Stack(Kit.Section("Language", null, new Card(new SettingRow("Language", "Language of the wheel, messages and settings.", language))), startup, Kit.Section("Learn ShiftDrop", null, new Card(tour)));
+        Stack(Kit.Section("Language", null, new Card(new SettingRow("Language", "Language of the wheel, messages and settings.", language))), startup,
+            Kit.Section("Clipboard", null, new Card(paste)), Kit.Section("Learn ShiftDrop", null, new Card(tour)));
     }
 }
 

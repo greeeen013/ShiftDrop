@@ -11,7 +11,7 @@ public enum SaveLocation { Ask, BesideOriginal, Folder }
 public static class AppOptions
 {
     public const string WheelLayoutKey = "wheel.layout", BitrateInWheelKey = "wheel.bitrate",
-        SaveLocationKey = "save.location", SaveFolderKey = "save.folder", LanguageKey = "ui.language";
+        SaveLocationKey = "save.location", SaveFolderKey = "save.folder", LanguageKey = "ui.language", PasteImagesKey = "paste.images";
 
     public static WheelLayout GetWheelLayout(this IPreferences p) =>
         p.GetJson(WheelLayoutKey) == "separate" ? WheelLayout.Separate : WheelLayout.Single;
@@ -37,6 +37,10 @@ public static class AppOptions
         ? folder
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "Converted");
     public static void SetSaveFolder(this IPreferences p, string? v) => p.SetJson(SaveFolderKey, string.IsNullOrWhiteSpace(v) ? null : v);
+
+    /// <summary>Ctrl+V in an Explorer folder or on the desktop saves a copied picture there as a PNG file. Default on.</summary>
+    public static bool GetPasteImages(this IPreferences p) => p.GetJson(PasteImagesKey) != "false";
+    public static void SetPasteImages(this IPreferences p, bool v) => p.SetJson(PasteImagesKey, v ? null : "false");
 
     /// <summary>"en" or "cs". English until changed.</summary>
     public static string GetLanguage(this IPreferences p) => p.GetJson(LanguageKey) == "cs" ? "cs" : "en";

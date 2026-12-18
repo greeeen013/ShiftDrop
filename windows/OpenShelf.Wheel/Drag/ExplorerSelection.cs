@@ -54,16 +54,22 @@ internal static class ExplorerSelection
 
     private static IReadOnlyList<string> FromDesktop(object windows)
     {
+        var browser = DesktopBrowser(windows);
+        if (browser is null) return [];
+        dynamic b = browser;
+        return Selected(b.Document);
+    }
+
+    /// <summary>The desktop's browser from Shell.Application's Windows collection, or null.</summary>
+    internal static object? DesktopBrowser(object windows)
+    {
         // FindWindowSW(ref loc, ref locRoot, SWC_DESKTOP, out hwnd, SWFO_NEEDDISPATCH) returns the desktop's browser.
         object loc = 0, root = 0;
         object hwnd = 0;
         var args = new object[] { loc, root, SWC_DESKTOP, hwnd, SWFO_NEEDDISPATCH };
         var modifiers = new ParameterModifier(5);
         modifiers[0] = true; modifiers[1] = true; modifiers[3] = true;
-        var browser = windows.GetType().InvokeMember("FindWindowSW", BindingFlags.InvokeMethod, null, windows, args, [modifiers], null, null);
-        if (browser is null) return [];
-        dynamic b = browser;
-        return Selected(b.Document);
+        return windows.GetType().InvokeMember("FindWindowSW", BindingFlags.InvokeMethod, null, windows, args, [modifiers], null, null);
     }
 
     private static List<string> Selected(dynamic document)

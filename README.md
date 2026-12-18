@@ -11,6 +11,7 @@
 - **Works with web pages:** drag a picture out of the browser to save it, convert it or read its QR code
 - **Tools:** crop, resize, compress, annotate, remove the background, trim video, merge and split PDFs, OCR, repair 3D models for printing
 - **Speech to text** on your PC, including Czech
+- **Paste pictures as files:** copy a picture, press Ctrl+V in an Explorer folder or on the desktop and it's saved there as a PNG (Settings > General)
 
 ## Install
 

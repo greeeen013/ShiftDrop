@@ -37,6 +37,19 @@ public class SaveTargetTests
         Assert.Equal(WheelLayout.Single, p.GetWheelLayout());
         Assert.Equal("en", p.GetLanguage());
         Assert.True(p.GetBitrateInWheel());
+        Assert.True(p.GetPasteImages());
+    }
+
+    [Fact]
+    public void Pasting_pictures_is_stored_only_when_turned_off()
+    {
+        var (p, memory) = MemoryPreferences.Create();
+        p.SetPasteImages(false);
+        Assert.False(p.GetPasteImages());
+        Assert.Equal("false", memory.Values[AppOptions.PasteImagesKey]);
+        p.SetPasteImages(true);
+        Assert.True(p.GetPasteImages());
+        Assert.Null(memory.Values[AppOptions.PasteImagesKey]);
     }
 
     [Fact]
@@ -190,6 +203,9 @@ public class LanguageTests : IDisposable
     [InlineData("STEP and IGES need Mayo", "STEP a IGES potřebují Mayo")]
     [InlineData("Export it from Fusion first", "Nejdřív exportuj z programu Fusion")]
     [InlineData("“a.glb” has no 3D surface to convert.", "V „a.glb“ není žádný 3D povrch k převedení.")]
+    [InlineData("Pasted image", "Vložený obrázek")]
+    [InlineData("Vložený obrázek 2026-12-18 175701.png saved", "Uloženo: Vložený obrázek 2026-12-18 175701.png")]
+    [InlineData("Couldn't save the picture here", "Obrázek sem nejde uložit")]
     [InlineData("", "")]
     public void Czech_covers_fixed_and_filled_in_text(string english, string czech)
     {

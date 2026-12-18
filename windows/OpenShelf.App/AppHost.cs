@@ -33,6 +33,7 @@ public static class AppHost
     private static CommandCoalescer? _coalescer;
     private static WatchedFolderService? _watched;
     private static OpenShelf.Tour.TourService? _tour;
+    private static ImagePasteService? _paste;
 
     public static void Start(Application app)
     {
@@ -123,6 +124,8 @@ public static class AppHost
         _tray = new TrayService(shelves, Commands);
         _tray.Start();
         wheels.Start();
+        _paste = new ImagePasteService(_store, toasts);
+        _paste.Start();
         _updates.Start();
         _watched.Start();
         SyncExplorerEntry();
@@ -145,6 +148,7 @@ public static class AppHost
     public static void Stop()
     {
         _tour?.Dispose();
+        _paste?.Dispose();
         _watched?.Dispose();
         _coalescer?.Dispose();
         Shelves?.Flush();
