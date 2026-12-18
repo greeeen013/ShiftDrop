@@ -16,7 +16,8 @@ Project and namespace names still say `OpenShelf.*` on purpose, so changes from 
 
 You need the .NET 10 SDK on Windows (C#, WPF, `net10.0-windows10.0.19041.0`). If it isn't installed globally, use a local
 SDK in `.dotnet\` (gitignored), installed with `dotnet-install.ps1 -Channel 10.0 -InstallDir .dotnet`, and call
-`.dotnet\dotnet.exe`.
+`.dotnet\dotnet.exe`. Put `.dotnet` first on `PATH`. For `package.ps1` also set `DOTNET_ROOT` to it, or `vpk.exe` fails with
+"You must install or update .NET".
 
 ```powershell
 dotnet build windows\OpenShelf.sln
